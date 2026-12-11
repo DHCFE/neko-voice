@@ -1,0 +1,1 @@
+{"name":"voice-local","interface":{"displayName":"原声 · 本地"},"plugins":[{"name":"voice-note","source":{"source":"local","path":"./voice-note"},"policy":{"installation":"AVAILABLE","authentication":"ON_USE"},"category":"Productivity"}]}

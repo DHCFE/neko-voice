@@ -1,0 +1,24 @@
+{
+  "name": "voice-note",
+  "version": "6.3.0",
+  "description": "悬浮麦克风支持多段原声一起发。也可按住快捷键说话，松开发送。也支持面板录音、试听和逐字稿。",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "原声 · Voice Note",
+    "shortDescription": "让 Codex 听见你的语气和停顿",
+    "category": "Productivity",
+    "brandColor": "#DC5429",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg",
+    "defaultPrompt": [
+      "打开原声听写",
+      "听我说，帮我转写并回应"
+    ],
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ]
+  }
+}
