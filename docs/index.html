@@ -7,21 +7,22 @@
 <meta name="description" content="让 Codex 听见你的语气，也听见话里的情感。用 Neko Voice 在 Mac 上录制原声，发给当前 Codex 对话。复制提示词，让 Codex 或 ChatGPT 帮你安装。">
 <meta property="og:title" content="Neko Voice · 让 Codex 听见你的语气，也听见话里的情感。">
 <meta property="og:description" content="按住说话，松开发送原声。复制提示词，让 Codex 或 ChatGPT 帮你在 Mac 上安装。">
-<meta property="og:image" content="https://dhcfe.github.io/neko-voice/cover.png?v=3">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'none'; media-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta property="og:image" content="https://dhcfe.github.io/neko-voice/cover.png?v=4">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'none'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Neko Voice · 让 Codex 听见你的语气，也听见话里的情感。</title>
 <link rel="alternate" hreflang="zh-Hans" href="https://dhcfe.github.io/neko-voice/?lang=zh">
 <link rel="alternate" hreflang="en" href="https://dhcfe.github.io/neko-voice/?lang=en">
 <link rel="alternate" hreflang="x-default" href="https://dhcfe.github.io/neko-voice/">
-<link rel="icon" href="neko.svg"><link rel="stylesheet" href="deck.css"><link rel="stylesheet" href="style.css?v=3">
-<script defer src="deck.js"></script><script defer src="site.js?v=3"></script>
+<link rel="icon" href="neko.svg"><link rel="stylesheet" href="deck.css"><link rel="stylesheet" href="style.css?v=4">
+<script defer src="deck.js"></script><script defer src="site.js?v=4"></script><script defer src="cinema.js?v=4"></script>
 </head>
 <body id="top">
 <header>
 <a class="brand" href="#top"><img src="neko.svg" width="40" height="35" alt="">Neko Voice</a>
 <nav>
+<a class="optional" href="#film" data-en="Watch the film">看短片</a>
 <a class="optional" href="#how" data-en="How it works">使用方法</a>
-<a class="optional" href="#install" data-en="Manual setup">手动安装</a>
+<a class="optional" href="#install" data-en="Get started">安装指南</a>
 <div class="languages" role="group" aria-label="语言" data-aria-en="Language">
 <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="true">中文</button>
 <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
@@ -31,10 +32,23 @@
 <section class="hero" id="setup" aria-labelledby="headline">
 <div class="intro">
   <h1 id="headline"><span class="line"><span data-en="Let Codex hear ">让 Codex 听见你的</span><em data-en="your tone">语气</em><span data-en="">，</span></span><span class="line"><span data-en=" and the ">也听见话里的</span><em data-en="feeling">情感</em><span data-en=" behind it.">。</span></span></h1>
-  <p class="lead"><span data-en="“Sure!” sounds different from “Um… sure.”">「好啊！」和「嗯……好啊。」听起来很不一样。</span> <span data-en="Hold to talk. Release to send your voice to the current Codex chat.">按住说话，松开就能把原声发到当前 Codex 对话。</span></p>
+  <p class="lead" data-en="Hold to talk. Release to send your voice to Codex. Listen to two ways of saying “Sure” in Mandarin.">按住说话，松开就把原声发到当前 Codex 对话。<br>试着听听这两句「好啊」，差别藏在哪儿？</p>
+  <div class="takes" role="group" aria-label="两种语气的 AI 配音示例" data-aria-en="Two AI voice samples in Mandarin">
+      <button class="sample" type="button" data-clip="bright" aria-pressed="false" aria-label="试听好啊！" data-aria-en="Play Sure! in Mandarin">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path class="triangle" d="M5 3.8Q5 2 7 3L17 9Q19 10 17 11L7 17Q5 18 5 16Z"/><path class="square" d="M4 4H16V16H4Z"/></svg>
+        <span data-en="Sure!">好啊！</span>
+        <span class="soundprint" aria-hidden="true"></span>
+      </button>
+      <button class="sample" type="button" data-clip="hesitant" aria-pressed="false" aria-label="试听嗯……好啊。" data-aria-en="Play Um… sure. in Mandarin">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path class="triangle" d="M5 3.8Q5 2 7 3L17 9Q19 10 17 11L7 17Q5 18 5 16Z"/><path class="square" d="M4 4H16V16H4Z"/></svg>
+        <span data-en="Um… sure.">嗯……好啊。</span>
+        <span class="soundprint" aria-hidden="true"></span>
+      </button>
+      <small data-en="AI voices">AI 配音</small>
+  </div>
+  <span id="media-notice" role="status"></span>
   <div class="instructions">
-    <h2 id="setup-title" data-en="Copy this prompt and send it to Codex or ChatGPT">复制这段提示词，发给 Codex 或 ChatGPT</h2>
-    <p id="prompt" dir="ltr" data-en="Install Neko Voice on my Mac. Download Neko-Voice-macOS.zip from https://github.com/DHCFE/neko-voice/releases/latest and verify it against SHA256SUMS. Unzip it and follow AGENTS.md for setup and checks. I’ll grant permissions. Don’t send messages. If you can’t run commands on my Mac, guide me step by step.">请帮我在 Mac 上安装并配置 Neko Voice。从 https://github.com/DHCFE/neko-voice/releases/latest 下载 Neko-Voice-macOS.zip，用同版 SHA256SUMS 校验，解压后按 AGENTS.md 安装并自检。权限由我确认，请勿代发消息。若无法操作我的 Mac，请分步指导我。</p>
+    <h2 id="setup-title" data-en="Let Codex or ChatGPT set it up for you.">复制提示词，让 Codex 或 ChatGPT 帮你安装。</h2>
     <div class="actions">
       <button id="copy" class="primary" type="button" aria-describedby="copy-status">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -43,10 +57,15 @@
         </svg>
         <span id="copy-label">复制安装提示词</span>
       </button>
-      <a class="download" href="https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg><span data-en="Download for Mac">手动下载 Mac 安装包</span></a>
+      <a href="#film" id="watch"><svg aria-hidden="true" width="15" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2Q2 0 4 1L14 7Q16 8 14 9L4 15Q2 16 2 14Z"/></svg><span data-en="Watch film">看短片</span><time class="runtime" datetime="PT24S">0:24</time></a>
     </div>
     <span id="copy-status" role="status" aria-live="polite"></span>
-    <small data-en="macOS 13+  ·  Open source  ·  MIT">macOS 13+　·　开源项目　·　MIT</small>
+    <div class="install-links">
+      <details id="preview"><summary data-en="View prompt">查看提示词</summary>
+        <p id="prompt" dir="ltr" data-en="Install Neko Voice on my Mac. Download Neko-Voice-macOS.zip from https://github.com/DHCFE/neko-voice/releases/latest and verify it against SHA256SUMS. Unzip it and follow AGENTS.md for setup and checks. Show me the shortcut and both recording buttons. I’ll grant permissions. Don’t send messages. If you can’t run commands on my Mac, guide me step by step.">请帮我在 Mac 上安装并配置 Neko Voice。从 https://github.com/DHCFE/neko-voice/releases/latest 下载 Neko-Voice-macOS.zip，用同版 SHA256SUMS 校验，解压后按 AGENTS.md 安装并自检。安装后请告诉我快捷键和两种录音键的用法。权限由我确认，请勿代发消息。若无法操作我的 Mac，请分步指导我。</p>
+      </details>
+      <a class="download" href="https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg><span data-en="Download for Mac">手动下载</span></a><small>macOS 13+ </small>
+    </div>
   </div>
 </div>
 <div class="stage" id="demo">
@@ -71,30 +90,66 @@
 <p id="hint" role="status">网页可试录 10 秒，声音只留在当前页面</p>
 </div>
 </section>
+<section id="film" aria-labelledby="film-title">
+  <div class="screening">
+    <div class="program">
+      <div class="eyebrow"><i></i><span data-en="NEKO VOICE &nbsp; / &nbsp; SHORT FILM">NEKO VOICE &nbsp; / &nbsp; 短片</span></div>
+      <h2 id="film-title" data-en="How would you reply?">这声「好啊」，<br>你会怎么回？</h2>
+      <p data-en="“Should we animate the cat on the homepage?” One quick yes, one hesitant yes. See what happens to the cat.">「首页加个小猫动画，怎么样？」一次答得干脆，一次迟疑了半拍。看小猫这回会不会跳出来。</p>
+      <small data-en="AI voices · Scripted Codex responses">AI 配音 · Codex 回复为情境演示</small>
+    </div>
+    <figure>
+      <div class="projector">
+        <video id="movie" width="1920" height="1080" controls playsinline preload="none" poster="media/poster.webp" src="media/neko-voice.mp4" aria-label="Neko Voice 宣传片" data-aria-en="Neko Voice short film">
+          <track kind="captions" srclang="zh" label="中文" src="media/zh.vtt">
+          <track kind="subtitles" srclang="en" label="English" src="media/en.vtt">
+        </video>
+        <button id="start-film" type="button" hidden aria-label="播放短片" data-aria-en="Play film">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3Q5 .7 7 2L22 11Q24 12 22 13L7 22Q5 23.3 5 21Z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <span id="film-error" role="status"></span>
+      <figcaption>
+        <span data-en="Mandarin audio · English subtitles">普通话 · 中英字幕</span>
+        <a href="media/neko-voice.mp4" download="Neko-Voice.mp4" data-en="Download film ↓">下载短片 ↓</a>
+      </figcaption>
+    </figure>
+  </div>
+</section>
 <section id="how">
 <div class="wrap">
 <div class="eyebrow"><i></i> <span data-en="SIDE A &nbsp; / &nbsp; PLAY">A 面 &nbsp; / &nbsp; 使用方法</span></div>
-<div class="explain"><h2 data-en="One thought or a whole mixtape?">说一句，<br>或攒一整盘。</h2>
+<div class="explain"><h2 data-en="One thought or a few takes?">说完就发，或攒几段一起发。</h2>
 <div class="rows">
 <article><div class="keyboard"><kbd>control</kbd><b>+</b><kbd>space</kbd></div>
 <h3 data-en="Hold to talk. Release to send.">按住说，松开发。</h3>
-<p data-en="Start with an empty Codex composer. Hold Control + Space, speak when the waveform appears, and release to submit. Esc cancels.">打开 Codex，留空输入框。按住 Control + 空格，看到波形就说话。松开自动提交，按 Esc 取消这段。</p></article>
-<article><div class="mini"><svg width="25" height="25" viewBox="0 0 24 24"><rect x="8" y="1" width="8" height="14" rx="4" fill="currentColor"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8" stroke="currentColor" stroke-linecap="round" fill="none" stroke-width="2"/></svg></div>
-<h3 data-en="Collect takes. Send them together.">想好了再一起发。</h3>
-<p data-en="Tap the floating mic or hold it down. Each take adds a reference to your draft. Keep recording or add text, then send it yourself.">轻点或按住悬浮麦克风，每段原声都会在草稿里留下一个临时编号。接着录、补几句文字，最后由你点发送。</p></article>
-<article><div class="tape"><i></i><i></i></div><h3 data-en="Want a transcript too?">还想看看文字？</h3>
-<p data-en="Ask Codex to open the Neko Voice recorder. Turn on the transcript switch, preview the recording and send it.">在 Codex 输入「打开原声听写」。录音机里可以试听，还能打开逐字稿开关，发送后等 Codex 写下来。</p></article>
+<p data-en="Start with an empty Codex composer. Hold Control + Space, speak when the waveform appears, and release to submit. Esc cancels.">打开 Codex，留空输入框。按住 Control + 空格，看到波形就说话。松开发送，按 Esc 取消。</p></article>
+<article><img class="desk-icon" src="media/green.png" alt="" width="64" height="64">
+<h3 data-en="Green mic. Send when ready.">绿色麦克风，先录进草稿。</h3>
+<p data-en="Tap to start and tap again to stop, or hold to talk. Add another take or a line of text, then send them together.">轻点开始，再点结束。也可以按住说，松开就填入。每录一段，输入框里就多一个编号。录齐了，自己点发送。</p></article>
+<article><img class="desk-icon kitten" src="media/cat.png" alt="" width="64" height="64">
+<h3 data-en="Little cat. Send on stop.">小猫录音机，录完就发。</h3>
+<p data-en="Choose the cat during setup. Hold and release to send, or tap once and pause for two seconds when you finish. Right-click to switch icons.">在设置里选小猫。按住说话，松手就发。轻点录音时，再点一次或停顿约两秒就会发送。右键可随时换回麦克风。</p></article>
 </div></div></div></section>
 <section id="install" class="wrap">
 <div class="eyebrow"><i></i> <span data-en="SIDE B &nbsp; / &nbsp; SETUP">B 面 &nbsp; / &nbsp; 安装指南</span></div>
-<div class="explain"><div><h2 data-en="Manual setup">手动安装。</h2>
-<p data-en="Requires macOS 13+, a local Codex desktop chat with plugin and audio support, and Apple Command Line Tools. Tested on Apple silicon.">需要 macOS 13+、支持本地插件和音频输入的 Codex 桌面应用，以及 Apple 命令行工具。已在 Apple 芯片上测试。</p>
-<a class="text" href="https://github.com/DHCFE/neko-voice#readme" data-href-en="https://github.com/DHCFE/neko-voice/blob/main/README.en.md" data-en="Troubleshooting ↗">查看完整指南与常见问题 ↗</a></div>
+<div class="explain"><div><h2 data-en="Set up on Mac.">在 Mac 上安装。</h2>
+<p data-en="Paste the prompt into a Codex or ChatGPT session with access to your Mac, or follow these three steps yourself.">第一次用？把首页的提示词发给能操作这台 Mac 的 Codex 或 ChatGPT。也可以按这三步自己安装。</p>
+<a class="text back" href="#setup" data-en="Get the prompt ↑">回到安装提示词 ↑</a>
+<a class="text" href="https://github.com/DHCFE/neko-voice#readme" data-href-en="https://github.com/DHCFE/neko-voice/blob/main/README.en.md" data-en="Troubleshooting ↗">常见问题 ↗</a></div>
 <div class="rows steps">
-<article><h3><span>01</span><a href="https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip" data-en="Download and unzip ↓">下载并解压 ↓</a></h3><p data-en="Review the source. Keep the entire folder together, then run install.command to build the helper and register the plugin. The app is locally signed and not notarized.">检查源码，保留解压后的完整目录，双击 install.command。本机编译助手并注册插件。程序在本机签名，未做 Apple 公证。</p></article>
-<article><h3><span>02</span><span data-en="Allow two permissions">开启两项权限</span></h3><p data-en="Microphone captures your voice. Accessibility lets the helper find the Codex composer and fill or send a reference.">麦克风用于录音。辅助功能用于定位 Codex 输入框、填入编号和触发发送。</p></article>
-<article><h3><span>03</span><span data-en="Try a fresh Codex chat">打开一个新对话</span></h3><p data-en="Use the floating mic to record “Which number did I say? Seven, two, five.” Check the reference in your draft, send it and check the answer.">用悬浮麦克风试一句「我说的数字是什么？七、二、五」。确认编号出现在草稿里，点发送，看看 Codex 有没有听对。</p></article>
+<article><h3><span>01</span><a href="https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip" data-en="Download and unzip ↓">下载并解压 ↓</a></h3><p data-en="Review the source. Keep the entire folder together, then run install.command to build the helper and register the plugin. The app is locally signed and not notarized.">下载源码，解压后保留整个文件夹。检查源码后双击 install.command，就会在本机编译助手并注册插件。程序在本机签名，未经 Apple 公证。</p></article>
+<article><h3><span>02</span><span data-en="Pick an icon and grant access">选图标，开权限</span></h3><p data-en="Microphone captures your voice. Accessibility lets the helper find the Codex composer and fill or send a reference.">麦克风用于录音。辅助功能用于定位 Codex 输入框、填入编号和触发发送。</p></article>
+<article><h3><span>03</span><span data-en="Try a fresh Codex chat">打开一个新对话</span></h3><p data-en="Choose the green mic to record “Which number did I say? Seven, two, five.” Check the reference in your draft, send it and check the answer.">选绿色麦克风，试一句「我说的数字是什么？七、二、五」。确认编号出现在草稿里，点发送，看看 Codex 有没有听对。</p></article>
 </div></div>
+<details><summary data-en="Can I get a transcript too?">也想要逐字稿？</summary>
+<p data-en="Ask Codex to open the Neko Voice recorder. Choose a transcript, preview your recording and send it.">告诉 Codex「打开原声听写」。录完可以先听一遍，勾选逐字稿，发送后就能收到文字。</p></details>
+<details><summary data-en="What do I need on my Mac?">我的 Mac 能用吗？</summary>
+<p data-en="You’ll need macOS 13 or later, the Codex desktop app with local plugins and audio input, and Apple Command Line Tools. Tested on Apple silicon.">需要 macOS 13 或更高版本、支持本地插件和音频输入的 Codex 桌面应用，以及 Apple 命令行工具。已在 Apple 芯片的 Mac 上测试。</p></details>
+<details><summary data-en="Why did my draft stay unchanged?">提示「已有草稿，未改动」怎么办？</summary>
+<p data-en="Neko Voice leaves other drafts intact. If the recording reference is already in your draft, send it once. Otherwise choose Copy Reference and paste it at the end of the draft.">为保护已经写好的内容，助手可能会暂停填入。先看输入框里有没有刚录的「请听原声」和编号。已经有了就直接发送。没有的话，点「复制编号」粘贴到草稿末尾即可。</p></details>
+<details><summary data-en="How does Codex hear the audio?">为什么输入框里只有一串编号？</summary>
+<p data-en="The Mac helper keeps the original sound on your Mac and puts a temporary reference in your draft. Once you send it, the local plugin can retrieve the audio for Codex. The examples on this page use AI voices and scripted replies. A live response may differ.">这串编号对应你刚录下的声音。发出编号后，本机插件就能把原声交给 Codex。短片里用的是合成配音和预设回复，实际回答会随语境和模型而变化。</p></details>
 <details><summary data-en="Where does the audio go?">我的声音去了哪里？</summary>
 <p data-en="The web demo plays in this tab only. The Mac helper holds up to ten takes in memory for up to ten minutes each. A sent reference lets the Codex plugin retrieve the WAV and pass it to the model. Audio may be retained in the conversation. Keep references private.">网页试玩仅在当前页面处理。Mac 助手在内存中暂存最多 10 段，每段最多保留 10 分钟。发送编号后，Codex 插件可以按编号取走 WAV 原声，交给模型处理。音频可能留在会话历史中，请勿分享编号。</p></details>
 <details><summary data-en="Can ChatGPT install it on my Mac?">ChatGPT 能直接帮我安装吗？</summary>

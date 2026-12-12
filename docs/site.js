@@ -160,7 +160,7 @@ slider.oninput = () => {
 document.addEventListener('visibilitychange',()=>{if(document.hidden && state !== 'idle')stop()})
 window.addEventListener('pagehide',()=>{take=null;stop()})
 document.addEventListener('keydown', e=>{if(e.key==='Escape')stop()})
-// The clipboard always receives exactly the visible prompt, in the selected language.
+// The clipboard receives the exact text shown in the prompt preview, in the selected language.
 const languageKey = 'neko-voice.language'
 const copyButton = $('#copy')
 let resetTimer, copyVersion = 0
@@ -170,7 +170,7 @@ const fields = [...document.querySelectorAll('[data-aria-en],[data-alt-en],[data
 })
 const pageMeta = [
   ['meta[name="description"]','Let Codex hear your tone and the feeling behind it. Send original audio to your Codex chat on Mac. Copy one prompt to get started.'],
-  ['meta[property="og:image"]','https://dhcfe.github.io/neko-voice/cover-en.png?v=3'],
+  ['meta[property="og:image"]','https://dhcfe.github.io/neko-voice/cover-en.png?v=4'],
   ['meta[property="og:title"]','Neko Voice · Let Codex hear your tone and the feeling behind it.'],
   ['meta[property="og:description"]','Hold to speak. Release to send your original audio to Codex on Mac.']
 ].map(([selector,value])=>[$(selector),$(selector).content,value])
@@ -204,7 +204,10 @@ function setLanguage(language,remember=false) {
   document.querySelectorAll('[data-lang]').forEach(button=>{
     button.setAttribute('aria-pressed',String(button.dataset.lang===language))
   })
-  if(remember) {
+  $('#movie').poster = en ? 'media/poster-en.webp' : 'media/poster.webp'
+  if (remember) {
+    $('#media-notice').textContent = ''
+    $('#film-error').textContent = ''
     try {localStorage.setItem(languageKey,language)} catch {}
     const url = new URL(location.href)
     url.searchParams.set('lang',language)
@@ -231,6 +234,8 @@ copyButton.onclick = async () => {
     resetTimer = setTimeout(()=>copyState(),4000)
   } catch {
     if (version !== copyVersion) return
+    $('#preview').open = true
+    prompt.scrollIntoView({block:"nearest"})
     const selection = window.getSelection()
     if (selection) selection.selectAllChildren(prompt)
     copyState('manual')

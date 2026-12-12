@@ -1,8 +1,17 @@
 import Foundation
 
+enum FloatingStyle:String, CaseIterable {
+    case green, cat
+    var title:String { self == .green ? "绿色麦克风" : "小猫录音机" }
+    var action:String { self == .green ? "只填入，自己发" : "录完自动发" }
+}
+
 enum RecordingSource {
-    case shortcut, buttonHold, buttonTap
-    var sendsAutomatically:Bool { self == .shortcut }
+    case shortcut, buttonHold, buttonTap, pet
+    var sendsAutomatically:Bool { self == .shortcut || self == .pet }
+    func delivery(_ style:FloatingStyle)->Self {
+        self != .shortcut && style == .cat ? .pet:self
+    }
     var releaseEndsRecording:Bool { self == .buttonHold }
 
     static func afterMouseUp(duration:TimeInterval, dragged:Bool)->RecordingSource? {
@@ -11,7 +20,7 @@ enum RecordingSource {
     }
 }
 
-// Voice activity estimate, not speech recognition. Only used to finish a draft.
+// Voice activity estimate, not speech recognition. Only used for hands-free takes.
 // Use 20 ms RMS frames rather than the smoothed peak that drives the meter.
 struct SpeechPause {
     enum Action {case listen, finish, discard}

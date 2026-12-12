@@ -45,3 +45,12 @@ press(0.01);press(0.01)
 press(0.45)
 precondition(events==["tap","stop","hold","release"])
 print("PASS · nonactivating panel, tap, latch, second click, hold, immediate next tap and hold during delivery, shortcut isolation")
+events=[]
+mic.style = .cat
+precondition(mic.toolTip?.contains("录完自动发")==true)
+press(0.01);press(0.01);press(0.44)
+precondition(events==["tap","stop","hold","release"])
+precondition(mic.hitTest(NSPoint(x:12,y:12))===mic)
+precondition(mic.hitTest(.zero)==nil)
+precondition(MicSurface.preview(.cat).tiffRepresentation != MicSurface.preview(.green).tiffRepresentation)
+print("PASS · cat recorder tap, stop, hold, hit area and distinct setup previews")

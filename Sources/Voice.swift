@@ -13,9 +13,9 @@ final class Inbox {
         let receipt: String
     }
     private var entries: [String:Entry] = [:]
-    private var health = (mic:false, ax:false, busy:false, shortcut:"", registered:false, conflict:false, floating:false)
-    func report(mic:Bool, ax:Bool, busy:Bool, shortcut:String="", registered:Bool=false, conflict:Bool=false, floating:Bool=false) {
-        queue.async { self.health = (mic, ax, busy, shortcut, registered, conflict, floating) }
+    private var health = (mic:false, ax:false, busy:false, shortcut:"", registered:false, conflict:false, floating:false, style:"green")
+    func report(mic:Bool, ax:Bool, busy:Bool, shortcut:String="", registered:Bool=false, conflict:Bool=false, floating:Bool=false, style:String="green") {
+        queue.async { self.health = (mic, ax, busy, shortcut, registered, conflict, floating, style) }
     }
     private let lifetime: TimeInterval
     private let chunkBytes=4*48000
@@ -86,7 +86,7 @@ final class Inbox {
             return queue.sync {
                 let snapshot:[String:Any]=["protocol":2,"mic":health.mic,"ax":health.ax,
                     "busy":health.busy,"pending":!entries.isEmpty,
-                    "shortcut":health.shortcut, "registered":health.registered,"conflict":health.conflict,"floating":health.floating]
+                    "shortcut":health.shortcut, "registered":health.registered,"conflict":health.conflict,"floating":health.floating,"style":health.style]
                 return try? JSONSerialization.data(withJSONObject:snapshot)
             }
         case "R":

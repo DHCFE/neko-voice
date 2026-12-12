@@ -51,15 +51,16 @@ async function check() {
     if(status!=='unavailable')throw Error('插件与助手通信异常 · '+status)
     console.log('✓ 本机通道已连通，未使用麦克风或读取录音')
     console.log('  麦克风 '+(health.mic?'已允许':'待允许')+'    辅助功能 '+(health.ax?'已允许':'待允许'))
-    if(health.floating)console.log('  悬浮麦克风已显示 · 录音只填入，发送由你确认')
+    if(health.floating)console.log(health.style==='cat'?'  小猫录音机 · 录完自动发送':'  绿色麦克风 · 只填入，自己发')
     if(!health.mic||!health.ax) {
       console.log('请在原声窗口完成两项授权。双击“原声”或在 Codex 按快捷键也能继续。')
+      if(!health.ax)console.log('若辅助功能开关已开但自检仍未通过，请确认是当前版本。升级后可在系统设置中移除旧的 Neko Voice，再用「＋」添加 ~/Applications/Neko Voice.app。')
       process.exitCode=2
     } else if (health.conflict) {
       console.log('快捷键冲突。请在原声窗口右上角菜单更改组合。')
       process.exitCode=2
     } else {
-      console.log('  '+(health.registered?'Codex 前台已注册':'切回 Codex 后启用')+' · '+(health.shortcut||'Control + Shift + 空格'))
+      console.log('  '+(health.registered?'Codex 前台已注册':'切回 Codex 后启用')+' · '+(health.shortcut||'Control + 空格'))
     }
   }finally{clearTimeout(timer);server.stdin.end()}
 }

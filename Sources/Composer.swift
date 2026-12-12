@@ -267,7 +267,16 @@ struct Destination {
         return CFEqual(field,current)
     }
     func sameEditor(as other:Destination)->Bool {
-        guard pid==other.pid,title==other.title,CFEqual(win,other.win),CFEqual(field,other.field) else{return false}
+        sameWindow(as:other) && CFEqual(field,other.field)
+    }
+    func sameConversation(as other:Destination)->Bool {
+        if sameEditor(as:other) {return true}
+        let name=title.trimmingCharacters(in:.whitespacesAndNewlines).lowercased()
+        return sameWindow(as:other) && (marker != nil ||
+            !["","codex","chatgpt","new chat","new thread","新聊天","新对话"].contains(name))
+    }
+    private func sameWindow(as other:Destination)->Bool {
+        guard pid==other.pid,title==other.title,CFEqual(win,other.win) else{return false}
         switch (marker,other.marker) {
         case (nil,nil):return true
         case (let a?,let b?):return CFEqual(a,b) && tag==other.tag
@@ -328,33 +337,76 @@ struct Destination {
             down.postToPid(self.pid);up.postToPid(self.pid)
         },wait:{Thread.sleep(forTimeInterval:0.04)})
     }
-    func send(_ text:String)throws{
-        guard valid(),focused(),value==text else{throw Issue.submit}
-        // Only press the send button in the same composer, never a blind Return.
+    // A send icon can be an AXImage inside the button. Never click coordinates.
+    private func exposed(_ button:AXUIElement)->Bool {
+        guard let rect=frameOf(button),!rect.isEmpty else{return false}
+        var node:AXUIElement?
+        guard AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(),Float(rect.midX),
+                      Float(rect.midY),&node) == .success else{return false}
+        for _ in 0..<5 {
+            guard let current=node else{break}
+            if CFEqual(button,current){return true}
+            node=element(current,"AXParent")
+        }
+        return false
+    }
+    private func submitControl()throws->AXUIElement?{
         var root=field
-        for _ in 0..<8{
+        for _ in 0..<8 {
             guard let parent=element(root,"AXParent"),!["AXWindow","AXWebArea"].contains(str(parent,"AXRole")) else{break}
             root=parent
             var matches=[AXUIElement](),blocked=false,editors=0,seen=0
             walk(root,limit:120){ e,role in
                 seen+=1
                 if role=="AXTextArea" || role=="AXTextField" {editors+=1}
-                if role=="AXRadioButton" || role=="AXRadioGroup" {blocked=true}
+                if ["AXRadioButton","AXRadioGroup","AXPopover","AXMenu","AXDialog","AXSheet"].contains(role){blocked=true}
                 if role=="AXButton"{
                     let name=label(e).lowercased()
-                    if ["send","send message","send prompt","send now","submit","发送","发送消息","发送提示","立即发送"].contains(name) && (attr(e,"AXEnabled") as? Bool) != false {matches.append(e)}
-                    if ["skip","跳过","stop","stop generating","stop response","停止","停止生成","停止回复"].contains(name){blocked=true}
-                    if ["remove attachment","remove file","移除附件","移除文件","删除附件"].contains(where:name.contains){blocked=true}
+                    if SubmitControl.accepts(name) {matches.append(e)}
+                    if SubmitControl.blocks(name) {blocked=true}
                 }
                 return true
             }
             if blocked || editors>1 || seen>=120 || matches.count>1 {throw Issue.manual}
             if let button=matches.first {
-                guard editors==1,valid(),focused(),value==text,AXUIElementPerformAction(button,"AXPress" as CFString) == .success else{throw Issue.submit}
-                return
+                guard editors==1,attr(button,"AXEnabled") as? Bool==true,exposed(button) else{return nil}
+                return button
             }
         }
+        return nil
+    }
+    func send(_ text:String)throws{
+        // Electron may report AXPress success while leaving the draft untouched.
+        // Wait for the matching button *before* dispatch. Never repeat a key.
+        let deadline=ProcessInfo.processInfo.systemUptime+1.6
+        repeat {
+            guard valid(),focused(),value==text else{throw Issue.submit}
+            if let button=try submitControl() {
+                guard let src=CGEventSource(stateID:.privateState),
+                      let down=CGEvent(keyboardEventSource:src,virtualKey:CGKeyCode(kVK_Return),keyDown:true),
+                      let up=CGEvent(keyboardEventSource:src,virtualKey:CGKeyCode(kVK_Return),keyDown:false)
+                      else{throw Issue.manual}
+                down.flags=[];up.flags=[]
+                guard SubmitControl.accepts(label(button)),attr(button,"AXEnabled") as? Bool==true,
+                      valid(),focused(),atEnd(text),value==text else{throw Issue.manual}
+                down.postToPid(pid);up.postToPid(pid)
+                return
+            }
+            Thread.sleep(forTimeInterval:0.06)
+        }while ProcessInfo.processInfo.systemUptime<deadline
         throw Issue.manual
+    }
+}
+
+enum SubmitControl {
+    static func accepts(_ name:String)->Bool {
+        ["send","send message","send prompt","send now","submit","发送","发送消息","发送提示","立即发送",
+         "排队","加入队列","queue","queue message","queue prompt","add to queue"].contains(name.lowercased())
+    }
+    static func blocks(_ name:String)->Bool {
+        let key=name.lowercased()
+        return ["skip","跳过","stop","stop generating","stop response","停止","停止生成","停止回复"].contains(key)
+            || ["remove attachment","remove file","remove image","移除附件","移除文件","移除图片","删除附件","删除图片"].contains(where:key.contains)
     }
 }
 
@@ -362,6 +414,7 @@ protocol DeliveryEditor {
     static func locate(diagnostic:Bool)throws->Self
     var value:String? {get}
     func sameEditor(as other:Self)->Bool
+    func sameConversation(as other:Self)->Bool
     func valid()->Bool
     func insert(_ edit:VoiceDraft.Edit)throws
     func send(_ text:String)throws
@@ -388,15 +441,22 @@ struct TakeTarget<Editor:DeliveryEditor> {
 // but never sent automatically, even if the next take uses a shortcut.
 final class ComposerWriter<Editor:DeliveryEditor> {
     private var draft:(Editor,VoiceDraft)?
-    private var submitted:(Editor,String)?
+    private var submitted:(before:Editor,after:Editor,id:String)?
 
     func deliver(_ id:String,to target:TakeTarget<Editor>,source:RecordingSource,inbox:Inbox)throws->String{
-        let editor=target.editor
+        let editor=try Editor.locate(diagnostic:false)
         guard editor.valid() else{throw Issue.changed}
-        let current=try Editor.locate(diagnostic:false)
-        guard current.sameEditor(as:editor),editor.valid() else{throw Issue.changed}
+        // Only follow a replacement witnessed during our last verified
+        // submission. A title match alone never authorizes a new edit.
+        let overlap=submitted.flatMap { receipt in
+            receipt.after.sameEditor(as:editor) && receipt.before.sameEditor(as:target.editor) ? receipt.id:nil
+        }
+        if !editor.sameEditor(as:target.editor) {
+            guard overlap != nil,editor.value=="",
+                  target.wasEmpty || overlap==target.precedingReference else{throw Issue.changed}
+        }
         let previous=draft.flatMap { $0.0.sameEditor(as:editor) ? $0.1:nil }
-        let justSent=submitted.map { $0.0.sameEditor(as:editor) && $0.1==target.precedingReference } ?? false
+        let justSent=overlap != nil && overlap==target.precedingReference
         let edit=try VoiceDraft.plan(id:id,source:source,initiallyEmpty:target.wasEmpty || justSent,
                                      field:editor.value,previous:previous,available:inbox.available)
         submitted=nil
@@ -413,13 +473,17 @@ final class ComposerWriter<Editor:DeliveryEditor> {
         catch Issue.manual { return Issue.manual.rawValue }
         catch { draft=nil;throw error }
         draft=nil
-        for _ in 0..<15 {
+        let deadline=ProcessInfo.processInfo.systemUptime+2
+        repeat {
             Thread.sleep(forTimeInterval:0.08)
-            if editor.valid(),editor.value=="" {
-                submitted=(editor,id)
+            guard let current=try? Editor.locate(diagnostic:false) else{continue}
+            guard editor.sameConversation(as:current),current.valid() else{throw Issue.submit}
+            if current.value=="" {
+                submitted=(editor,current,id)
                 return "已提交到 Codex"
             }
-        }
+            if let remaining=current.value,remaining != text {throw Issue.submit}
+        }while ProcessInfo.processInfo.systemUptime<deadline
         throw Issue.submit
     }
 }

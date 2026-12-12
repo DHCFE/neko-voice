@@ -7,6 +7,7 @@ final class HUD:NSView {
     var levels=[CGFloat](repeating:0,count:19)
     var live=false
     var recovery=false
+    var cat=false
     var localOnly=false
     var mode:RecordingSource = .shortcut
     override func draw(_ dirtyRect:NSRect){
@@ -23,7 +24,7 @@ final class HUD:NSView {
                 let h=3+min(24,sqrt(v)*37)
                 NSBezierPath(roundedRect:NSRect(x:105+CGFloat(i)*5,y:24-h/2,width:3,height:h),xRadius:1.5,yRadius:1.5).fill()
             }
-            ((localOnly ? "仅暂存" : mode == .buttonTap ? "再点结束" : mode == .buttonHold ? "松开填入" : "Esc 取消") as NSString).draw(at:NSPoint(x:214,y:17),withAttributes:[.font:NSFont.systemFont(ofSize:12),.foregroundColor:NSColor.lightGray])
+            ((localOnly ? "仅暂存" : mode == .buttonTap ? (cat ? "再点发送":"再点结束") : mode == .buttonHold ? (cat ? "松开发送":"松开填入") : "Esc 取消") as NSString).draw(at:NSPoint(x:214,y:17),withAttributes:[.font:NSFont.systemFont(ofSize:12),.foregroundColor:NSColor.lightGray])
         }
     }
 }
@@ -37,7 +38,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
     private var hasShownSetup=false
     private let floating=MicPanel()
     private var mode:RecordingSource = .shortcut
-    private let visibility=NSMenuItem(title:"显示悬浮麦克风",action:#selector(toggleMic),keyEquivalent:"")
+    private let visibility=NSMenuItem(title:"显示桌面录音键",action:#selector(toggleMic),keyEquivalent:"")
     private func syncMic(){
         visibility.state=settings.showMic ? .on:.off
         if settings.showMic && foreground() != nil {
@@ -65,7 +66,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
             choices.addItem(root)
             choices.addItem(.separator())
         }
-        for (title,action) in [("原声设置…",#selector(showSetup)),("隐藏悬浮麦克风",#selector(toggleMic))]{
+        for (title,action) in [("原声设置…",#selector(showSetup)),("隐藏桌面录音键",#selector(toggleMic))]{
             let item=NSMenuItem(title:title,action:action,keyEquivalent:"")
             item.target=self;choices.addItem(item)
         }
@@ -185,6 +186,14 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         visibility.target=self;menu.addItem(visibility)
         floating.mic.source=nil
+        floating.mic.style=settings.style
+        settings.selectStyle={ [weak self] choice in
+            guard let self=self,!self.held,!self.sending else{return}
+            self.settings.style=choice
+            self.floating.mic.style=choice
+            UserDefaults.standard.set(choice.rawValue,forKey:"floatingStyle")
+            if !self.settings.showMic {self.toggleMic()} else {self.checkPermissions()}
+        }
         floating.mic.start={ [weak self] source in self?.begin(source) }
         floating.mic.tap={ [weak self] in self?.handleTap() }
         floating.mic.release={ [weak self] in
@@ -198,7 +207,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
         floating.mic.options={ [weak self] in self?.micMenu() }
         settings.changeMic={ [weak self] _ in self?.toggleMic() }
         NotificationCenter.default.addObserver(self,selector:#selector(displayChanged),name:NSApplication.didChangeScreenParametersNotification,object:nil)
-        for (title,action) in [("检查与设置权限…",#selector(showSetup)),("在访达中显示此版本",#selector(reveal)),("使用说明",#selector(info)),("退出原声",#selector(quit))]{
+        for (title,action) in [("录音键、快捷键与权限…",#selector(showSetup)),("在访达中显示此版本",#selector(reveal)),("使用说明",#selector(info)),("退出原声",#selector(quit))]{
             let item=NSMenuItem(title:title,action:action,keyEquivalent:"");item.target=self;menu.addItem(item)
         }
         panel.backgroundColor = .clear;panel.isOpaque=false;panel.hasShadow=true;panel.level = .statusBar
@@ -235,8 +244,8 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
         settings.quit={ [weak self] in self?.quit() }
         settings.rescue={ [weak self] in self?.copyLast() }
         refresh()
-        if !ready && !UserDefaults.standard.bool(forKey:"introSeen") {
-            UserDefaults.standard.set(true,forKey:"introSeen")
+        if UserDefaults.standard.integer(forKey:"guideVersion")<2 {
+            UserDefaults.standard.set(2,forKey:"guideVersion")
             showSetup()
         }else if !ready {
             display(permissionHint);watchPermissions()
@@ -263,7 +272,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
         let ax=AXIsProcessTrusted()
         bar.button?.toolTip="原声 · "+settings.shortcut.title
         inbox.report(mic:mic,ax:ax,busy:held || sending,shortcut:settings.shortcut.title,
-                     registered:hot != nil,conflict:conflict,floating:floating.isVisible)
+                     registered:hot != nil,conflict:conflict,floating:floating.isVisible,style:settings.style.rawValue)
         if settings.microphone != authorization {settings.microphone=authorization}
         if settings.accessibility != ax {settings.accessibility=ax}
         if settings.conflict != conflict {settings.conflict=conflict}
@@ -324,7 +333,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
         else if !AXIsProcessTrusted(){openPrivacy("Accessibility")}
         else {display("权限已就绪 · 回到 Codex 按住 \(settings.shortcut.title)")}
     }
-    @objc func info(){alert("悬浮麦克风只填入编号。可以连续录几段，最后一起发送。按住说话、松开填入，或轻点开始，停顿约两秒自动结束。再点一次可以提前结束。\n\n打开 Codex 对话，留空输入框。按住 \(settings.shortcut.title)，看到橙色波形再说话。松开即发送，录音时按 Esc 取消。最长 2 分钟。\n\n已有文字不会被改动。右键麦克风，点「找回录音」可逐段复制未填入的编号。")}
+    @objc func info(){alert("绿色麦克风只填入，可连录几段一起发。小猫录音机录完自动发送。右键打开原声设置，可随时切换。按住说话、松开结束，或轻点开始，停顿约两秒自动结束。再点一次可以提前结束。\n\n打开 Codex 对话，留空输入框。按住 \(settings.shortcut.title)，看到橙色波形再说话。松开即发送，录音时按 Esc 取消。最长 2 分钟。\n\n已有文字不会被改动。右键录音键，点「找回录音」可逐段复制未填入的编号。")}
     @objc func quit(){NSApp.terminate(nil)}
     @objc func sleepNow(){activation+=1;if held{cancel("已取消")}}
     func unregister(){
@@ -376,7 +385,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
             return
         }
         guard let serial=takes.begin() else{return}
-        localOnly=nil;mode=inputMode
+        localOnly=nil;mode=inputMode;hud.cat=settings.style == .cat
         hud.mode=mode;floating.mic.source=mode;checkPermissions()
         let maskSet:Set<UInt32> = mode != .shortcut ? [0] : Set([UInt32(0),settings.shortcut.modifiers,
                          settings.shortcut.modifiers & UInt32(controlKey),
@@ -429,7 +438,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
     func end(){
         guard held else{return}
         defer {checkPermissions()}
-        let serial=takes.serial,source=mode,epoch=activation
+        let serial=takes.serial,source=mode.delivery(settings.style),epoch=activation
         guard let wav=reset(delivering:true) else{
             pipeline.discard(serial);display("未录到清晰声音，未发送");return
         }

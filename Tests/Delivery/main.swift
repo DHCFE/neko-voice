@@ -175,6 +175,9 @@ final class SimulatedEditor:DeliveryEditor {
     static var current=SimulatedEditor()
     static func locate(diagnostic:Bool)throws->SimulatedEditor {current}
     var value:String?=""
+    let thread:UUID
+    init(_ thread:UUID=UUID()){self.thread=thread}
+    func sameConversation(as other:SimulatedEditor)->Bool {thread==other.thread}
     var messages=[String]()
     var canSend=true
     var interrupted=false
@@ -281,3 +284,28 @@ sampleEditor.value=blank
 writeTake(2,.shortcut)
 precondition(sampleEditor.messages==["请听原声 "+refs[2]])
 print("PASS · Codex placeholder line feed, first take, paste fallback, second take, manual/shortcut separation and preserved real whitespace")
+
+precondition(SubmitControl.accepts("排队") && SubmitControl.accepts("Queue message"))
+for name in ["停止","跳过","Stop response","Remove file demo","移除附件"] {
+    precondition(!SubmitControl.accepts(name) && SubmitControl.blocks(name))
+}
+precondition(!SubmitControl.accepts("Resend") && !SubmitControl.accepts("发送到其他应用"))
+SimulatedEditor.current=SimulatedEditor()
+let before=SimulatedEditor.current, after=SimulatedEditor(before.thread)
+before.duringSend={next=try! Target.locate(); SimulatedEditor.current=after}
+writeTake(0,.shortcut)
+writeTake(1,.shortcut,next)
+writeTake(2,.buttonTap.delivery(.cat))
+precondition(before.messages==["请听原声 "+refs[0]] && after.messages==refs[1...2].map{"请听原声 "+$0})
+writeTake(3,.buttonHold.delivery(.green))
+writeTake(4,.buttonHold.delivery(.cat))
+precondition(after.messages.count==2 && after.value==VoiceDraft(ids:Array(refs[3...4])).text)
+after.value=""
+let stale=try Target.locate()
+SimulatedEditor.current=SimulatedEditor(after.thread)
+writeTake(5,.shortcut,stale,expect:.changed)
+let lost=SimulatedEditor.current
+lost.duringSend={SimulatedEditor.current=SimulatedEditor()}
+writeTake(6,.shortcut,expect:.submit)
+precondition(lost.messages.count==1 && SimulatedEditor.current.messages.isEmpty)
+print("PASS · queue labels, verified editor replacement, pet sends, manual drafts, no blind retry or stale editor reuse")
