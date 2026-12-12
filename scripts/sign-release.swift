@@ -22,7 +22,7 @@ if args.count==2 && args[1]=="public" {print(pub);exit(0)}
 guard args.count==3, args[1].range(of:"^v[0-9]+[.][0-9]+[.][0-9]+$",options:.regularExpression) != nil else{
     fail("Usage: swift scripts/sign-release.swift v1.5.0 Neko-Voice-macOS.zip")
 }
-guard try String(contentsOfFile:"Sources/Updates.swift").contains("\"\(pub)\"") else{fail("Wrong publisher key.")}
+guard try String(contentsOfFile:"Sources/Updates.swift",encoding:.utf8).contains("\"\(pub)\"") else{fail("Wrong publisher key.")}
 let file=URL(fileURLWithPath:args[2])
 let data=try Data(contentsOf:file,options:.mappedIfSafe)
 let message=Data("neko-voice/v1\n\(args[1])\n".utf8)+Data(SHA256.hash(data:data))
