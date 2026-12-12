@@ -346,6 +346,8 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
             if held{cancel("已离开 Codex，未发送")}
             unregister()
         }else if hot==nil {
+            // Pay the web accessibility startup cost before the first tap.
+            ComposerAccess.prewarm()
             let previous=settings.active
             let selected=settings.preferred.choose { choice in
                 var handle:EventHotKeyRef?

@@ -28,6 +28,35 @@ b.restore()
 precondition(board.string(forType:.string)=="user copy")
 print("PASS · 7 composer simulations, clipboard restore and concurrent copy on an isolated pasteboard")
 
+// Replay a cold start with the empty window shell observed on macOS.
+var requests=[String]()
+ComposerAccess.request(enhanced:true){requests.append($0);return .success}
+precondition(requests.isEmpty)
+ComposerAccess.request(enhanced:false){requests.append($0);return .success}
+precondition(requests==["AXManualAccessibility"])
+requests=[]
+ComposerAccess.request(enhanced:false){key in
+    requests.append(key)
+    return key=="AXManualAccessibility" ? .attributeUnsupported : .notImplemented
+}
+precondition(requests==["AXManualAccessibility","AXEnhancedUserInterface"])
+func retry(_ attempt:Int,_ elapsed:Double,_ visited:Int=10,web:Bool=false,fields:Int=0,
+           matches:Int=0,overlay:Bool=false)->Double? {
+    ComposerAccess.retryDelay(attempt:attempt,elapsed:elapsed,visited:visited,hasWebArea:web,
+                              fields:fields,matches:matches,overlay:overlay)
+}
+var waitTime=0.0, retries=0
+while let pause=retry(retries,waitTime) {
+    precondition(pause>0 && retries<30)
+    waitTime+=pause;retries+=1
+}
+precondition(waitTime>=3.5 && waitTime<=3.61)
+precondition(retry(12,2.3,1678,web:true,fields:1,matches:1)==nil)
+precondition(retry(2,0.27,10,web:true)==nil && retry(2,0.27,40)==nil)
+precondition(retry(2,0.27,10,fields:1)==nil && retry(0,0,3000)==nil)
+precondition(retry(0,0,overlay:true)==nil && retry(0,0,matches:2)==nil)
+print("PASS · Codex AX startup, compatibility fallback, 10-node shell, bounded retries and stop conditions")
+
 func recognizes(_ labels:[String],_ tools:[String]=[],rich:Bool=false,lower:Bool=true,disabled:Bool=false) ->Bool {
     ComposerMatcher.looksLikeChat(labels:labels,role:"AXTextArea",editor:rich,lower:lower,controls:tools,rejected:disabled)
 }

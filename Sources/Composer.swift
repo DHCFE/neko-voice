@@ -171,6 +171,43 @@ enum Issue:String,Error {
     var allowsLocalCapture:Bool { [.editor,.ambiguous,.overlay,.unreadable].contains(self) }
     var allowsRecovery:Bool { allowsLocalCapture || [.focus,.typing,.partial,.submit,.pasteboard,.draft].contains(self) }
 }
+// Some Codex builds expose only the window frame until an assistive client
+// asks the app to publish its web contents. This never changes TCC or focus.
+enum ComposerAccess {
+    static func request(enhanced:Bool, set:(String)->AXError) {
+        guard !enhanced else{return}
+        if set("AXManualAccessibility") != .success {
+            // The setter can report notImplemented while Chromium starts the
+            // renderer asynchronously. Only the observed tree counts as ready.
+            _=set("AXEnhancedUserInterface")
+        }
+    }
+    static func request(_ ax:AXUIElement) {
+        request(enhanced:attr(ax,"AXEnhancedUserInterface") as? Bool == true) { key in
+            AXUIElementSetAttributeValue(ax,key as CFString,kCFBooleanTrue)
+        }
+    }
+    static func prewarm() {
+        guard let pid=foreground()?.processIdentifier else{return}
+        DispatchQueue.global(qos:.userInitiated).async {
+            guard AXIsProcessTrusted(),foreground()?.processIdentifier==pid else{return}
+            let ax=AXUIElementCreateApplication(pid)
+            AXUIElementSetMessagingTimeout(ax,0.35)
+            request(ax)
+        }
+    }
+    // A normal editor keeps the short lookup. A shell-only window may take
+    // over two seconds to publish its first AXWebArea after a cold launch.
+    static func retryDelay(attempt:Int,elapsed:TimeInterval,visited:Int,hasWebArea:Bool,
+                           fields:Int,matches:Int,overlay:Bool)->TimeInterval? {
+        guard matches==0,!overlay,visited<3000,elapsed<3.6 else{return nil}
+        if attempt==0 {return 0.09}
+        if attempt==1 {return 0.18}
+        guard !hasWebArea,fields==0,visited<=32 else{return nil}
+        return min(0.2,3.6-elapsed)
+    }
+}
+
 struct Destination {
     let pid:pid_t
     let win:AXUIElement
@@ -197,14 +234,15 @@ struct Destination {
         guard let app=foreground() else{throw Issue.target}
         let ax=AXUIElementCreateApplication(app.processIdentifier)
         AXUIElementSetMessagingTimeout(ax,0.35)
-        if !diagnostic {AXUIElementSetAttributeValue(ax,"AXManualAccessibility" as CFString,kCFBooleanTrue)}
         guard let win=element(ax,"AXFocusedWindow"),str(win,"AXSubrole") != "AXDialog" else{throw Issue.target}
         let originalTitle=str(win,"AXTitle")
-        for delay in [0.0,0.09,0.18] {
-            if delay>0 {Thread.sleep(forTimeInterval:delay)}
+        ComposerAccess.request(ax)
+        let started=ProcessInfo.processInfo.systemUptime
+        var attempt=0
+        while true {
             guard foreground()?.processIdentifier==app.processIdentifier,
                   let now=element(ax,"AXFocusedWindow"),CFEqual(now,win),str(win,"AXTitle")==originalTitle else{throw Issue.changed}
-            var editors=[AXUIElement](),marked=[AXUIElement](),overlay=false,visited=0,fields=0
+            var editors=[AXUIElement](),marked=[AXUIElement](),overlay=false,visited=0,fields=0,web=false
             func consider(_ e:AXUIElement,_ role:String){
                 guard role=="AXTextArea" || role=="AXTextField",
                       !editors.contains(where:{CFEqual($0,e)}) else{return}
@@ -217,6 +255,7 @@ struct Destination {
             }
             walk(win,limit:3000){ e,role in
                 visited+=1
+                if role=="AXWebArea" {web=true}
                 if role=="AXTextArea" || role=="AXTextField" {fields+=1;consider(e,role)}
                 else if role=="AXLink" || role=="AXRow" || role=="AXButton" {
                     if (attr(e,"AXSelected") as? Bool)==true || str(e,"AXARIACurrent")=="page"{marked.append(e)}
@@ -241,17 +280,23 @@ struct Destination {
                     }
                 }
             }
-            if editors.isEmpty && !overlay && delay<0.18 && visited<3000 {continue}
+            let elapsed=ProcessInfo.processInfo.systemUptime-started
+            if let delay=ComposerAccess.retryDelay(attempt:attempt,elapsed:elapsed,visited:visited,hasWebArea:web,
+                                                   fields:fields,matches:editors.count,overlay:overlay) {
+                attempt+=1
+                Thread.sleep(forTimeInterval:delay)
+                continue
+            }
             if diagnostic {
-                print("扫描节点 \(visited) · 文字控件 \(fields) · 对话框候选 \(editors.count) · 弹窗 \(overlay)")
+                print("扫描节点 \(visited) · 网页 \(web) · 重试 \(attempt) · 文字控件 \(fields) · 对话框候选 \(editors.count) · 弹窗 \(overlay)")
             }
             try ComposerMatcher.pick(count:editors.count,overlay:overlay)
             let mark=marked.count==1 ? marked.first:nil
             let dest=Destination(pid:app.processIdentifier,win:win,field:editors[0],title:originalTitle,marker:mark,tag:mark.map(label) ?? "")
             // Locating a field is independent of its content. Read only for a real take.
+            guard dest.valid() else{throw Issue.changed}
             return dest
         }
-        throw Issue.editor
     }
     func valid()->Bool{
         guard foreground()?.processIdentifier==pid,

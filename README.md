@@ -55,7 +55,7 @@ The desktop button appears only when Codex is in front. Right-click it to open s
 
 **The message box shows a reference to your audio.** For playback or a transcript, ask Codex to open Voice Note. Tap the orange record key, then stop and drag the waveform to listen back. Turn on the transcript switch before sending. Holding the record key sends on release. Slide up to cancel.
 
-Mac helper 1.4.0 · Codex plugin 6.4.0 · MIT
+Mac helper 1.4.1 · Codex plugin 6.4.0 · MIT
 
 ## Record several takes
 
@@ -89,7 +89,9 @@ If registration fails, the helper tries another two-key combination and shows a 
 
 Double-click **check.command** or run `bash install.command --check`. The check verifies the signature, plugin, process startup, local connection and permissions. It leaves the microphone, recordings and chat untouched. Exit code 0 means the basic checks passed, 2 means a permission or shortcut needs attention, and 1 means a check failed. A passing check cannot tell whether an existing chat has reloaded the plugin.
 
-If an empty message box triggers a draft warning, keep Codex in front and run `bash check.command --empty`. It checks locally for an empty field without printing, writing or sending its contents. Use `bash check.command --composer` to test field detection alone.
+If the helper cannot find the message box, bring the Codex conversation to the front and run `bash check.command --composer`. The helper asks Codex to load its accessibility tree and waits briefly if only the window frame appears. This does not grant system permissions, type, or send anything.
+
+If an empty message box triggers a draft warning, keep Codex in front and run `bash check.command --empty`. It checks locally for an empty field without printing, writing or sending its contents.
 
 | What happened | What to try |
 | --- | --- |
@@ -190,7 +192,7 @@ https://github.com/user-attachments/assets/67bdf0ac-0fab-419e-b39d-6cfab01fda39
 
 桌面录音键只在 Codex 位于前台时显示。右键可打开设置或隐藏，重新打开 Neko Voice 可恢复显示。轻点模式通过本机音量估算停顿，不进行语音识别，嘈杂环境或长停顿时建议按住说话。轻点后约 10 秒没有检测到持续的声音会取消。输入框里显示的是原声引用，**不会自动填入转写文本**。想试听或要逐字稿时，可以说「打开原声听写」。轻点橙色录音键，停止后可拖动波形定位、试听，发送前可打开「逐字稿」。按住录音键说话会在松开时发送，上滑松开可取消。
 
-macOS 助手 1.4.0 · Codex 插件 6.4.0 · MIT
+macOS 助手 1.4.1 · Codex 插件 6.4.0 · MIT
 
 ## 连续录几段
 
@@ -224,7 +226,9 @@ macOS 助手 1.4.0 · Codex 插件 6.4.0 · MIT
 
 双击 **check.command** 或执行 `bash install.command --check`。自检只检查签名、插件、新进程启动、本机连接和权限状态，不启动麦克风、读取用户录音或发送消息。退出码 0 表示基础检查通过，2 表示等待授权或快捷键冲突，1 表示检查失败。它无法判断已经打开的某一条对话是否更新。
 
-输入框看似空白却提示「已有草稿」时，保持 Codex 对话在前台，用 `bash check.command --empty` 核对空框识别。此检查会在本机判断输入框是否为空，不输出输入内容，不写入或发送。只检查输入框位置可用 `bash check.command --composer`。
+若提示「没找到输入框」，请将 Codex 对话放到前台，执行 `bash check.command --composer`。助手会请求 Codex 加载辅助功能界面。如果暂时只有窗口外框，助手会等几秒再确认。它不会修改系统授权、填入文字或发送消息。
+
+输入框看似空白却提示「已有草稿」时，保持 Codex 对话在前台，用 `bash check.command --empty` 核对空框识别。此检查会在本机判断输入框是否为空，不输出输入内容，不写入或发送。
 
 | 遇到的情况 | 如何处理 |
 | --- | --- |
