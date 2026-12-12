@@ -1,10 +1,12 @@
 'use strict'
-// A Web Audio toy. No Codex connection, uploads, persistent storage or analytics.
+// A Web Audio toy. No Codex connection, uploads, audio storage or analytics. Only an explicit language choice is saved.
 const deck = $('#desk'), play = $('#play'), rec = $('#rec'), next = $('#next')
 const slider = $('#seek'), chip = $('#trans'), hint = $('#hint'), keys = [play,rec,next]
 const labels = [...document.querySelectorAll('[data-en]')].map(node => [node, node.innerHTML])
 let en = false, ctx, take, mic, recorder, source, timer, started = 0, pos = 0, cat = 0, generation = 0
 const tr = (cn, eng) => en ? eng : cn
+let hintText = ['网页可试录 10 秒，声音只留在当前页面','Try a 10s recording. It stays in this tab.']
+const defaultHint = hintText
 const cats = [['猫咪示范','Demo cat'], ['小橘','Ginger'], ['大福','Mochi']]
 keys.forEach((key,i) => {
   const x = (i - 1) * 2.88, shade = new Image()
@@ -36,7 +38,7 @@ function draw() {
   })
   const text = {record:tr('正在录音','Recording'),play:tr('正在播放','Playing'),request:tr('等待授权','Allow mic'),decode:tr('处理中','Loading'),paused:tr('暂停','Paused')}
   $('#status').textContent = text[state] || (take ? tr('你的录音','Your take') : tr(...cats[cat]))
-  $('#try').textContent = take ? tr('听听你的声音','Play your take') : tr('按下试听，喵！','Press play. Meow!')
+  $('#try').textContent = take ? tr('听听你的声音','Play your take') : tr('按下试听，喵！','Press play!')
   update()
 }
 function update() {
@@ -46,7 +48,11 @@ function update() {
   slider.value = s * 1000 / (state === 'record' ? 10 : take?.duration || 2.6)
 }
 function setState(value) {state = value; clearInterval(timer); draw(); if (['play','record'].includes(state)) timer = setInterval(update,60)}
-function resetHint() { hint.textContent = tr('网页可试录 10 秒，声音只留在当前页面','Try a 10s recording. It stays in this tab.') }
+function showHint(...pair) {
+  hintText = pair
+  hint.textContent = tr(...pair)
+}
+function resetHint() {showHint(...defaultHint)}
 function stop(reset=true) {
   generation++
   if(source) {
@@ -96,7 +102,7 @@ async function listen() {
     started = ctx.currentTime
     source.start(0,pos)
     setState('play')
-  } catch {stop();hint.textContent=tr('无法播放，请检查浏览器声音设置','Playback unavailable. Check your browser.')}
+  } catch {stop();showHint('无法播放，请检查浏览器声音设置','Playback unavailable. Check your browser.')}
 }
 async function record() {
   if(state==='request') return stop()
@@ -108,7 +114,7 @@ async function record() {
   function fail() {
     if(id!==generation) return
     stop()
-    hint.textContent = tr('无法试录，请检查麦克风权限。仍可试听猫叫。','Check microphone access. You can still play the cat.')
+    showHint('无法试录，请检查麦克风权限。仍可试听猫叫。','Check microphone access. You can still play the cat.')
   }
   try {
     await audio()
@@ -129,13 +135,13 @@ async function record() {
         if(id!==generation) return
         take = result
         setState('idle')
-        hint.textContent=tr('录好了。点试听，或打开变声再听一次。','Press play, or switch on CHIP and play again.')
+        showHint('录好了。点试听，或打开变声再听一次。','Press play, or switch on Pitch and play again.')
       } catch {fail()}
     }
     r.start()
     started=performance.now()
     setState('record')
-    hint.textContent=tr('仅在此页录音，点停止结束，清除可丢弃','Local only. Stop to finish or CLR to discard.')
+    showHint('仅在此页录音，点停止结束，清除可丢弃','Local only. Stop to finish or Clear to discard.')
     setTimeout(()=>{if(id===generation && r.state==='recording') r.stop()},10000)
   } catch {fail()}
 }
@@ -154,17 +160,79 @@ slider.oninput = () => {
 document.addEventListener('visibilitychange',()=>{if(document.hidden && state !== 'idle')stop()})
 window.addEventListener('pagehide',()=>{take=null;stop()})
 document.addEventListener('keydown', e=>{if(e.key==='Escape')stop()})
-$('#lang').onclick = () => {
-  en = !en
-  document.documentElement.lang=en?'en':'zh-CN'
-  $('#lang').textContent=en?'中文':'EN'
-  labels.forEach(([node,original])=>{if(en) node.textContent=node.dataset.en;else node.innerHTML=original})
+// The clipboard always receives exactly the visible prompt, in the selected language.
+const languageKey = 'neko-voice.language'
+const copyButton = $('#copy')
+let resetTimer, copyVersion = 0
+const fields = [...document.querySelectorAll('[data-aria-en],[data-alt-en],[data-href-en]')].map(node => {
+  const attribute = node.dataset.ariaEn ? 'aria-label' : node.dataset.altEn ? 'alt' : 'href'
+  return [node,attribute,node.getAttribute(attribute),node.dataset.ariaEn || node.dataset.altEn || node.dataset.hrefEn]
+})
+const pageMeta = [
+  ['meta[name="description"]','Copy one prompt to set up Neko Voice with Codex or ChatGPT. Send voice, laughter and pauses to Codex on your Mac.'],
+  ['meta[property="og:title"]','Neko Voice for macOS'],
+  ['meta[property="og:description"]','An open-source cassette recorder for Codex on Mac. Try the meowing tape deck.']
+].map(([selector,value])=>[$(selector),$(selector).content,value])
+const originalTitle = document.title
+function initialLanguage() {
+  const requested = new URL(location.href).searchParams.get('lang')
+  if (['en','zh'].includes(requested)) return requested
+  try {
+    const saved = localStorage.getItem(languageKey)
+    if (['en','zh'].includes(saved)) return saved
+  } catch { /* Storage is optional in private browsing. */ }
+  return /^zh\b/i.test(navigator.language) ? 'zh' : 'en'
+}
+function copyState(mode='ready') {
+  copyButton.dataset.state = mode
+  $('#copy-label').textContent = mode === 'done' ? tr('已复制','Copied') : tr('复制安装提示词','Copy prompt')
+  $('#copy-status').textContent = mode === 'done'
+    ? tr('粘贴到 Codex 或 ChatGPT 对话中','Paste into Codex or ChatGPT')
+    : mode === 'manual' ? tr('请手动复制上方选中的提示词','Copy the selected prompt manually') : ''
+}
+function setLanguage(language,remember=false) {
+  en = language === 'en'
+  document.documentElement.lang = en ? 'en' : 'zh-CN'
+  document.title = tr(originalTitle,'Neko Voice — Voice notes for Codex on Mac')
+  pageMeta.forEach(([node,cn,english]) => node.content = tr(cn,english))
+  labels.forEach(([node,original]) => {
+    if (en) node.textContent = node.dataset.en
+    else node.innerHTML = original
+  })
+  fields.forEach(([node,attribute,cn,english])=>node.setAttribute(attribute,tr(cn,english)))
+  document.querySelectorAll('[data-lang]').forEach(button=>{
+    button.setAttribute('aria-pressed',String(button.dataset.lang===language))
+  })
+  if(remember) {
+    try {localStorage.setItem(languageKey,language)} catch {}
+    const url = new URL(location.href)
+    url.searchParams.set('lang',language)
+    try {history.replaceState(null,'',url)} catch {}
+  }
+  copyVersion++
+  clearTimeout(resetTimer)
+  copyState()
+  hint.textContent = tr(...hintText)
   draw()
 }
-$('#copy').onclick=async function(){
-  const str=$('#prompt').textContent
-  try{await navigator.clipboard.writeText(str);this.textContent=tr('已复制','Copied')}
-  catch{getSelection().selectAllChildren($('#prompt'));this.textContent=tr('请手动复制','Select and copy')}
-  setTimeout(()=>this.textContent=tr('复制安装指令','Copy instructions'),2000)
+document.querySelectorAll('[data-lang]').forEach(button => {
+  button.onclick = () => setLanguage(button.dataset.lang,true)
+})
+copyButton.onclick = async () => {
+  const prompt = $('#prompt')
+  const text = prompt.textContent
+  const version = ++copyVersion
+  clearTimeout(resetTimer)
+  try {
+    await navigator.clipboard.writeText(text)
+    if (version !== copyVersion) return
+    copyState('done')
+    resetTimer = setTimeout(()=>copyState(),4000)
+  } catch {
+    if (version !== copyVersion) return
+    const selection = window.getSelection()
+    if (selection) selection.selectAllChildren(prompt)
+    copyState('manual')
+  }
 }
-draw()
+setLanguage(initialLanguage())
