@@ -1,10 +1,22 @@
 # Neko Voice · 原声
 
-**把说话时的停顿、语气和笑声一起交给 Codex。** 一台给 Mac 的开源录音机，带一只戴耳机的猫。
+**让 Codex 听见你的语气，也听见话里的情感。**　[English](README.en.md)
 
-[**下载源码安装包**](https://github.com/DHCFE/neko-voice/releases/download/v1.3.1/Neko-Voice-macOS.zip)　·　[**玩玩录音机**](https://dhcfe.github.io/neko-voice/)　·　[English](README.en.md)　·　[交给 AI 部署](AGENTS.md)　·　[参与贡献](CONTRIBUTING.md)
+「好啊！」和「嗯……好啊。」听起来很不一样。在 Mac 上按住说话，松开就能把原声发到当前 Codex 对话。
 
-[![Neko Voice 互动录音机。点此打开试玩页](https://dhcfe.github.io/neko-voice/cover.png)](https://dhcfe.github.io/neko-voice/)
+## 复制这段提示词，发给 Codex 或 ChatGPT
+
+```text
+请帮我在 Mac 上安装并配置 Neko Voice。
+从 https://github.com/DHCFE/neko-voice/releases/latest
+下载 Neko-Voice-macOS.zip，用同版 SHA256SUMS 校验，
+解压后按 AGENTS.md 安装并自检。
+权限由我确认，请勿代发消息。若无法操作我的 Mac，请分步指导我。
+```
+
+[**打开官网，一键复制**](https://dhcfe.github.io/neko-voice/?lang=zh)　·　[试玩录音机](https://dhcfe.github.io/neko-voice/?lang=zh#demo)　·　[手动下载](https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip)　·　[部署说明](AGENTS.md)　·　[参与贡献](CONTRIBUTING.md)
+
+[![Neko Voice 原声录音机，点击打开互动试玩](docs/cover.png)](https://dhcfe.github.io/neko-voice/?lang=zh)
 
 > **第一次来？** 去试玩页按「试听」，再拨动「变声」。网页演示只在当前页面回放。要把原声交给 Codex，请在 Mac 上安装下方的助手和插件。
 
@@ -38,7 +50,7 @@ macOS 助手 1.3.1 · Codex 插件 6.3.0 · MIT
 2. 在「原声」窗口点 **允许**，授权麦克风。点 **去设置**，在辅助功能里启用 **Neko Voice**。窗口会自动更新状态。系统要求 Touch ID 或密码时由本人确认。无需开启屏幕录制或输入监控。
 3. 点 **前往 Codex**，开一个空白新对话。按住绿色麦克风，看到波形后说一句「请告诉我刚才说的数字，三五七」，松开鼠标，检查输入框里的编号后手动发送。看回复是否听对。请在这个测试里避免使用私人信息。
 
-**交给 AI 安装**　把解压后的文件夹交给 AI，告诉它「请按 AGENTS.md 在我的 Mac 安装原声，运行自检。需要我确认系统授权时再提醒我。」无需额外 API Key 或第三方转写服务。
+如果你已用上方提示词安装，直接打开新对话试录即可。无需额外 API Key 或第三方转写服务。
 
 ### 使用条件
 

@@ -1,8 +1,26 @@
 # Neko Voice
 
-[Play with the cassette recorder](https://dhcfe.github.io/neko-voice/) · [Download the source installer](https://github.com/DHCFE/neko-voice/releases/download/v1.3.1/Neko-Voice-macOS.zip) · [中文](README.md)
+**Let Codex hear your tone and the feeling behind it.**　[中文](README.md)
 
-Send the sound of a laugh, a pause or a question to a local Codex desktop chat. A native menu bar helper captures audio on your Mac. A local plugin lets the model retrieve the original WAV from a temporary reference. The helper also offers a floating microphone for building a draft with several takes.
+“Sure!” sounds different from “Um… sure.” Hold to talk on your Mac, then release to send your voice to the current Codex chat.
+
+## Copy this prompt and send it to Codex or ChatGPT
+
+```text
+Install Neko Voice on my Mac.
+Download Neko-Voice-macOS.zip from
+https://github.com/DHCFE/neko-voice/releases/latest
+and verify it against SHA256SUMS.
+Unzip it and follow AGENTS.md for setup and checks.
+I’ll grant permissions. Don’t send messages.
+If you can’t run commands on my Mac, guide me step by step.
+```
+
+[**Copy the prompt on the website**](https://dhcfe.github.io/neko-voice/?lang=en) · [Try the recorder](https://dhcfe.github.io/neko-voice/?lang=en#demo) · [Download for Mac](https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip) · [Deployment notes](AGENTS.md)
+
+[![Neko Voice cassette recorder. Open the interactive demo.](docs/cover-en.png)](https://dhcfe.github.io/neko-voice/?lang=en)
+
+A native menu bar helper captures audio on your Mac. A local plugin lets the model retrieve the original WAV from a temporary reference. Use the floating microphone to add several takes to a draft before sending it.
 
 ## What you need
 

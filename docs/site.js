@@ -169,9 +169,10 @@ const fields = [...document.querySelectorAll('[data-aria-en],[data-alt-en],[data
   return [node,attribute,node.getAttribute(attribute),node.dataset.ariaEn || node.dataset.altEn || node.dataset.hrefEn]
 })
 const pageMeta = [
-  ['meta[name="description"]','Copy one prompt to set up Neko Voice with Codex or ChatGPT. Send voice, laughter and pauses to Codex on your Mac.'],
-  ['meta[property="og:title"]','Neko Voice for macOS'],
-  ['meta[property="og:description"]','An open-source cassette recorder for Codex on Mac. Try the meowing tape deck.']
+  ['meta[name="description"]','Let Codex hear your tone and the feeling behind it. Send original audio to your Codex chat on Mac. Copy one prompt to get started.'],
+  ['meta[property="og:image"]','https://dhcfe.github.io/neko-voice/cover-en.png?v=3'],
+  ['meta[property="og:title"]','Neko Voice · Let Codex hear your tone and the feeling behind it.'],
+  ['meta[property="og:description"]','Hold to speak. Release to send your original audio to Codex on Mac.']
 ].map(([selector,value])=>[$(selector),$(selector).content,value])
 const originalTitle = document.title
 function initialLanguage() {
@@ -188,12 +189,12 @@ function copyState(mode='ready') {
   $('#copy-label').textContent = mode === 'done' ? tr('已复制','Copied') : tr('复制安装提示词','Copy prompt')
   $('#copy-status').textContent = mode === 'done'
     ? tr('粘贴到 Codex 或 ChatGPT 对话中','Paste into Codex or ChatGPT')
-    : mode === 'manual' ? tr('请手动复制上方选中的提示词','Copy the selected prompt manually') : ''
+    : mode === 'manual' ? tr('请手动复制已选中的提示词','Copy the selected prompt manually') : ''
 }
 function setLanguage(language,remember=false) {
   en = language === 'en'
   document.documentElement.lang = en ? 'en' : 'zh-CN'
-  document.title = tr(originalTitle,'Neko Voice — Voice notes for Codex on Mac')
+  document.title = tr(originalTitle,'Neko Voice · Let Codex hear your tone and the feeling behind it.')
   pageMeta.forEach(([node,cn,english]) => node.content = tr(cn,english))
   labels.forEach(([node,original]) => {
     if (en) node.textContent = node.dataset.en
