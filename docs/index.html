@@ -7,14 +7,14 @@
 <meta name="description" content="让 Codex 听见你的语气，也听见话里的情感。用 Neko Voice 在 Mac 上录制原声，发给当前 Codex 对话。复制提示词，让 Codex 或 ChatGPT 帮你安装。">
 <meta property="og:title" content="Neko Voice · 让 Codex 听见你的语气，也听见话里的情感。">
 <meta property="og:description" content="按住说话，松开发送原声。复制提示词，让 Codex 或 ChatGPT 帮你在 Mac 上安装。">
-<meta property="og:image" content="https://dhcfe.github.io/neko-voice/cover.png?v=5">
+<meta property="og:image" content="https://dhcfe.github.io/neko-voice/cover.png?v=6">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'none'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Neko Voice · 让 Codex 听见你的语气，也听见话里的情感。</title>
 <link rel="alternate" hreflang="zh-Hans" href="https://dhcfe.github.io/neko-voice/?lang=zh">
 <link rel="alternate" hreflang="en" href="https://dhcfe.github.io/neko-voice/?lang=en">
 <link rel="alternate" hreflang="x-default" href="https://dhcfe.github.io/neko-voice/">
-<link rel="icon" href="neko.svg"><link rel="stylesheet" href="deck.css"><link rel="stylesheet" href="style.css?v=5">
-<script defer src="deck.js"></script><script defer src="site.js?v=5"></script><script defer src="cinema.js?v=5"></script>
+<link rel="icon" href="neko.svg"><link rel="stylesheet" href="deck.css"><link rel="stylesheet" href="style.css?v=6">
+<script defer src="deck.js"></script><script defer src="site.js?v=6"></script><script defer src="cinema.js?v=6"></script>
 </head>
 <body id="top">
 <header>
@@ -57,7 +57,7 @@
         </svg>
         <span id="copy-label">复制安装提示词</span>
       </button>
-      <a href="#film" id="watch"><svg aria-hidden="true" width="15" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2Q2 0 4 1L14 7Q16 8 14 9L4 15Q2 16 2 14Z"/></svg><span data-en="Watch film">看短片</span><time class="runtime" datetime="PT30S">0:30</time></a>
+      <a href="#film" id="watch"><svg aria-hidden="true" width="15" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2Q2 0 4 1L14 7Q16 8 14 9L4 15Q2 16 2 14Z"/></svg><span data-en="Watch film">看短片</span><time class="runtime" datetime="PT45.7S">0:46</time></a>
     </div>
     <span id="copy-status" role="status" aria-live="polite"></span>
     <div class="install-links">
@@ -97,12 +97,13 @@
       <h2 id="film-title" data-en="Was that a definite yes?">这次，<br>还要改吗？</h2>
       <p data-en="“Let’s set the default timer to forty-five minutes.” Hear the pause before “forty-five”? Watch how it changes what Codex asks next.">「那就把默认时长改成四十五分钟吧。」第二遍，说到「四十五」之前停了一下。听听这次 Codex 会怎么回。</p>
       <small data-en="AI voices · Scripted Codex responses">AI 配音 · Codex 回复为情境演示</small>
+      <small class="score" data-en="Music · “Mallet Pop” · AI-generated">配乐《马林巴流行》· AI 生成</small>
     </div>
     <figure>
       <div class="projector">
-        <video id="movie" width="1920" height="1080" controls playsinline preload="none" poster="media/neko-voice-zh.webp" src="media/neko-voice-zh.mp4" aria-label="Neko Voice 宣传片" data-aria-en="Neko Voice short film">
-          <track kind="captions" srclang="zh" label="中文" src="media/neko-voice-zh.vtt">
-          <track kind="subtitles" srclang="en" label="English" src="media/neko-voice-en.vtt">
+        <video id="movie" width="1920" height="1080" controls playsinline preload="none" poster="media/neko-voice-zh.webp?v=6" src="media/neko-voice-zh.mp4?v=6" aria-label="Neko Voice 宣传片" data-aria-en="Neko Voice short film">
+          <track kind="captions" srclang="zh" label="中文" src="media/neko-voice-zh.vtt?v=6">
+          <track kind="subtitles" srclang="en" label="English" src="media/neko-voice-en.vtt?v=6">
         </video>
         <button id="start-film" type="button" hidden aria-label="播放短片" data-aria-en="Play film">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3Q5 .7 7 2L22 11Q24 12 22 13L7 22Q5 23.3 5 21Z" fill="currentColor"/></svg>
@@ -110,9 +111,9 @@
       </div>
       <span id="film-error" role="status"></span>
       <figcaption>
-        <span data-en="English · 0:30">普通话 · 0:30</span>
+        <span data-en="English · 0:46">普通话 · 0:46</span>
         <button type="button" id="film-switch" data-en="Switch to Chinese">切换至英文</button>
-        <a id="film-download" href="media/neko-voice-zh.mp4" download="neko-voice-zh.mp4" data-en="Download MP4 ↓">下载短片 ↓</a>
+        <a id="film-download" href="media/neko-voice-zh.mp4?v=6" download="neko-voice-zh.mp4" data-en="Download MP4 ↓">下载短片 ↓</a>
       </figcaption>
     </figure>
   </div>

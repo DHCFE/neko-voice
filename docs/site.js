@@ -170,7 +170,7 @@ const fields = [...document.querySelectorAll('[data-aria-en],[data-alt-en],[data
 })
 const pageMeta = [
   ['meta[name="description"]','Let Codex hear your tone and the feeling behind it. Send original audio to your Codex chat on Mac. Copy one prompt to get started.'],
-  ['meta[property="og:image"]','https://dhcfe.github.io/neko-voice/cover-en.png?v=5'],
+  ['meta[property="og:image"]','https://dhcfe.github.io/neko-voice/cover-en.png?v=6'],
   ['meta[property="og:title"]','Neko Voice · Let Codex hear your tone and the feeling behind it.'],
   ['meta[property="og:description"]','Hold to speak. Release to send your original audio to Codex on Mac.']
 ].map(([selector,value])=>[$(selector),$(selector).content,value])
@@ -191,7 +191,10 @@ function copyState(mode='ready') {
     ? tr('粘贴到 Codex 或 ChatGPT 对话中','Paste into Codex or ChatGPT')
     : mode === 'manual' ? tr('请手动复制已选中的提示词','Copy the selected prompt manually') : ''
 }
-function setLanguage(language,remember=false) {
+// When the program notes reflow on a narrow screen, keep the image in place.
+function setLanguage(language,remember=false,anchor=null) {
+  const top = anchor?.getBoundingClientRect().top
+  const changed = en !== (language === 'en')
   en = language === 'en'
   document.documentElement.lang = en ? 'en' : 'zh-CN'
   document.title = tr(originalTitle,'Neko Voice · Let Codex hear your tone and the feeling behind it.')
@@ -210,13 +213,24 @@ function setLanguage(language,remember=false) {
     try {localStorage.setItem(languageKey,language)} catch {}
     const url = new URL(location.href)
     url.searchParams.set('lang',language)
-    try {history.replaceState(null,'',url)} catch {}
+    try {history.replaceState(history.state,'',url)} catch {}
   }
   copyVersion++
   clearTimeout(resetTimer)
   copyState()
   hint.textContent = tr(...hintText)
   draw()
+  if (!remember || !changed) return
+  if (anchor) {
+    const delta = anchor.getBoundingClientRect().top - top
+    if (delta) window.scrollBy({top:delta, behavior:'instant'})
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const sections = anchor ? ['.program','figcaption'] : ['.intro']
+    for (const selector of sections) {
+      $(selector).animate?.([{opacity:.65},{opacity:1}],{duration:160,easing:'ease-out'})
+    }
+  }
 }
 document.querySelectorAll('[data-lang]').forEach(button => {
   button.onclick = () => setLanguage(button.dataset.lang,true)

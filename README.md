@@ -1,6 +1,54 @@
 # Neko Voice · 原声
 
-**让 Codex 听见你的语气，也听见话里的情感。**　[English](README.en.md)
+**让 Codex 听见你的语气，也听见话里的情感。**
+
+<details>
+<summary><b>English</b> · Setup prompt, short film and controls</summary>
+
+Hold to talk on your Mac, then release to send your voice to the current Codex chat. Even the pause before “forty-five minutes” comes through.
+
+## Copy this prompt and send it to Codex or ChatGPT
+
+```text
+Install Neko Voice on my Mac.
+Download Neko-Voice-macOS.zip from
+https://github.com/DHCFE/neko-voice/releases/latest
+and verify it against SHA256SUMS.
+Unzip it and follow AGENTS.md for setup and checks.
+Show me the shortcut and both recording buttons.
+I’ll grant permissions. Don’t send messages.
+If you can’t run commands on my Mac, guide me step by step.
+```
+
+[**Copy the prompt on the website**](https://dhcfe.github.io/neko-voice/?lang=en) · [Try the recorder](https://dhcfe.github.io/neko-voice/?lang=en#demo) · [Download for Mac](https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip) · [Deployment notes](AGENTS.md)
+
+## Same request, two tones
+
+Listen for the pause before “forty-five minutes” on the second take. The first time, Codex changes the timer. The second time, it asks whether to try one session first.
+
+https://github.com/user-attachments/assets/08ad0fd8-abc5-4300-a2bf-5006853ebce6
+
+[**Watch with captions · 46s**](https://dhcfe.github.io/neko-voice/?lang=en#film) · [Download English MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-en.mp4?v=6) · [Download Chinese MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-zh.mp4?v=6)
+
+<sub>AI soundtrack “Mallet Pop” · Gemini TTS voices · Scripted Codex responses. The web demo plays back locally in your browser.</sub>
+
+## Start talking
+
+Keep a local Codex chat in front with an empty composer. Pick a desktop button during setup, or right-click it later to switch. Both keep the keyboard shortcut.
+
+| Control | How to use it | When you finish |
+| --- | --- | --- |
+| **Control + Space** | Hold to talk, release to finish | Submits once to the verified chat. A busy chat may queue your message. |
+| <img src="docs/media/green.png" width="40" alt=""> **Green mic** | Tap or hold | Adds the reference to your draft. Record another take or send it yourself. |
+| <img src="docs/media/cat.png" width="40" alt=""> **Little cat** | Tap or hold | Submits when recording ends. A previous voice draft stays manual. |
+
+Hold and release, or tap once to start and tap again to stop. In tap mode, about two seconds of quiet after speaking also ends the recording. **Esc** cancels the current take. Drag the button to move it.
+
+The Mac helper keeps the audio in memory. A local plugin lets the model retrieve the original WAV using the reference in your message.
+
+[Full English guide, requirements and privacy](README.en.md)
+
+</details>
 
 在 Mac 上按住说话，松开就把原声发到当前 Codex 对话。说到「四十五分钟」前的那一下停顿，也一起发过去了。
 
@@ -17,11 +65,15 @@
 
 [**打开官网，一键复制**](https://dhcfe.github.io/neko-voice/?lang=zh)　·　[试玩录音机](https://dhcfe.github.io/neko-voice/?lang=zh#demo)　·　[手动下载](https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip)　·　[部署说明](AGENTS.md)　·　[参与贡献](CONTRIBUTING.md)
 
-[![同一个需求，两种语气。点击观看 30 秒中文短片。](docs/media/neko-voice-zh.webp)](https://dhcfe.github.io/neko-voice/?lang=zh#film)
+## 同一句话，两种语气
 
-[**观看中文版 · 30 秒**](https://dhcfe.github.io/neko-voice/?lang=zh#film) · [English version](https://dhcfe.github.io/neko-voice/?lang=en#film) · [下载中文 MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-zh.mp4)
+打开声音，听第二遍「四十五分钟」前的停顿。第一次，演示里的 Codex 直接改了计时器。第二次，它先问「要不先试一轮？」
 
-同一句「那就把默认时长改成四十五分钟吧」，一遍说得干脆，一遍在数字前停了停。短片演示了快捷键发送、绿色麦克风留草稿和插件内试听。配音由 Google AI Studio 的 Gemini TTS 合成，Codex 回复为情境演示。网页试玩只在当前浏览器里回放。
+https://github.com/user-attachments/assets/67bdf0ac-0fab-419e-b39d-6cfab01fda39
+
+[**双语字幕版 · 46 秒**](https://dhcfe.github.io/neko-voice/?lang=zh#film) · [下载中文 MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-zh.mp4?v=6) · [下载英文 MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-en.mp4?v=6)
+
+<sub>AI 配乐《马林巴流行》 · Gemini TTS 合成配音 · Codex 回复为情境演示。网页试玩的声音只在当前浏览器里回放。</sub>
 
 ## 说一句，还是多录几段？
 

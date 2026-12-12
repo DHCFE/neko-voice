@@ -10,27 +10,75 @@
   const clip = new Audio()
   let active = null, raf = 0
 
-  let language
+  // The two cuts share a timeline. Freeze the last frame over the same native
+  // player while it seeks. A second toggle can reuse the as-yet unrestored time.
+  let language, pending
+  const frame = document.createElement('canvas')
+  frame.setAttribute('aria-hidden','true')
+  function rememberPosition() {
+    if (pending) return pending
+    if (movie.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      frame.width = movie.videoWidth
+      frame.height = movie.videoHeight
+      frame.getContext('2d')?.drawImage(movie,0,0)
+      movie.after(frame)
+    }
+    return {
+      time:movie.currentTime, rate:movie.playbackRate,
+      captions:[...movie.textTracks].find(track => track.mode === 'showing')?.language
+    }
+  }
+  function releaseFrame() {
+    pending = null
+    frame.remove()
+    frame.width = frame.height = 0
+  }
+  movie.addEventListener('loadedmetadata', () => {
+    if (!pending) return
+    movie.currentTime = Math.min(pending.time, movie.duration)
+    movie.playbackRate = pending.rate
+    for (const track of movie.textTracks) {
+      track.mode = track.language === pending.captions ? 'showing' : 'disabled'
+    }
+  })
+  movie.addEventListener('loadeddata', () => {
+    if (pending && !movie.seeking) releaseFrame()
+  })
+  movie.addEventListener('seeked', releaseFrame)
+  function filmError() {
+    releaseFrame()
+    cover.hidden = false
+    movie.controls = false
+    $('#film-error').textContent = tr('如果播放失败，请下载短片。','If playback fails, download the film below.')
+  }
+  movie.addEventListener('error',filmError)
   function selectFilm() {
     const next = en ? 'en' : 'zh'
     if (next === language) return
+    const started = !!language && cover.hidden && !movie.ended
+    const resume = started && !movie.paused
+    if (started) pending = rememberPosition()
     language = next
     pauseMedia()
     const stem = 'neko-voice-' + language
-    const src = 'media/' + stem + '.mp4'
-    if (movie.getAttribute('src') !== src) {
-      // Each cut has its own voice, timing and poster. Only load on play.
-      movie.poster = 'media/' + stem + '.webp'
-      movie.src = src
-    }
+    const file = 'media/' + stem
+    const src = file + '.mp4?v=6'
     for (const track of movie.querySelectorAll('track')) {
       track.kind = track.srclang === language ? 'captions' : 'subtitles'
+    }
+    if (movie.getAttribute('src') !== src) {
+      movie.preload = started ? 'auto' : 'none'
+      movie.poster = file + '.webp?v=6'
+      movie.src = src
+      // Leave unopened cuts poster-only. A paused player still needs a frame.
+      if (resume) startPlayback()
+      else if (started) movie.load()
     }
     const download = $('#film-download')
     download.href = src
     download.download = stem + '.mp4'
-    cover.hidden = false
-    movie.controls = false
+    cover.hidden = started
+    movie.controls = started
     for (const button of samples) {
       const bars = levels[language][button.dataset.clip].map(height => {
         const bar = document.createElement('i')
@@ -43,8 +91,7 @@
   selectFilm()
   new MutationObserver(selectFilm).observe(document.documentElement, {attributes:true,attributeFilter:['lang']})
   $('#film-switch').onclick = () => {
-    setLanguage(en ? 'zh' : 'en', true)
-    $('#film').scrollIntoView({block:'center'})
+    setLanguage(en ? 'zh' : 'en', true, movie)
   }
   function recording() { return ['request','record','decode'].includes(deck.dataset.state) }
 
@@ -94,9 +141,11 @@
     cover.hidden = true
     movie.controls = true
     movie.focus({preventScroll:true})
+    startPlayback()
+  }
+  function startPlayback() {
     movie.play().catch(error => {
-      if (error.name !== 'AbortError') $('#film-error').textContent =
-        tr('如果播放失败，请下载短片。','If playback fails, download the film below.')
+      if (error.name !== 'AbortError') filmError()
     })
   }
   $('#watch').onclick = e => {

@@ -1,6 +1,50 @@
 # Neko Voice
 
-**Let Codex hear your tone and the feeling behind it.**　[中文](README.md)
+**Let Codex hear your tone and the feeling behind it.**
+
+<details>
+<summary><b>简体中文</b> · 安装提示词、短片和使用方法</summary>
+
+在 Mac 上按住说话，松开就把原声发到当前 Codex 对话。说到「四十五分钟」前的那一下停顿，也一起发过去了。
+
+## 复制这段提示词，发给 Codex 或 ChatGPT
+
+```text
+请帮我在 Mac 上安装并配置 Neko Voice。
+从 https://github.com/DHCFE/neko-voice/releases/latest
+下载 Neko-Voice-macOS.zip，用同版 SHA256SUMS 校验，
+解压后按 AGENTS.md 安装并自检。
+安装后请告诉我快捷键和两种录音键的用法。
+权限由我确认，请勿代发消息。若无法操作我的 Mac，请分步指导我。
+```
+
+[**打开官网，一键复制**](https://dhcfe.github.io/neko-voice/?lang=zh)　·　[试玩录音机](https://dhcfe.github.io/neko-voice/?lang=zh#demo)　·　[手动下载](https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip)　·　[部署说明](AGENTS.md)　·　[参与贡献](CONTRIBUTING.md)
+
+## 同一句话，两种语气
+
+打开声音，听第二遍「四十五分钟」前的停顿。第一次，演示里的 Codex 直接改了计时器。第二次，它先问「要不先试一轮？」
+
+https://github.com/user-attachments/assets/67bdf0ac-0fab-419e-b39d-6cfab01fda39
+
+[**双语字幕版 · 46 秒**](https://dhcfe.github.io/neko-voice/?lang=zh#film) · [下载中文 MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-zh.mp4?v=6) · [下载英文 MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-en.mp4?v=6)
+
+<sub>AI 配乐《马林巴流行》 · Gemini TTS 合成配音 · Codex 回复为情境演示。网页试玩的声音只在当前浏览器里回放。</sub>
+
+## 说一句，还是多录几段？
+
+打开 Codex 对话，留空输入框。首次设置可以选一种桌面录音键，右键图标随时切换。两种图标都保留快捷键，遇到冲突时请看设置里显示的组合。
+
+| 入口 | 操作 | 说完以后 |
+| --- | --- | --- |
+| **Control + 空格** | 按住说话，松开结束 | 核对输入框后自动发送，Codex 正在回复时可排队 |
+| <img src="docs/media/green.png" width="40" alt=""> **绿色麦克风** | 轻点或按住 | **只填入**。可连录多段，自己点发送 |
+| <img src="docs/media/cat.png" width="40" alt=""> **小猫录音机** | 轻点或按住 | **自动发送**。有原声草稿时只追加，保留你确认发送的机会 |
+
+轻点开始录音后，再点一次或停顿约两秒结束。按住录音时松开结束。按 **Esc** 取消当前这段。拖动图标可移动位置。
+
+[完整中文说明、系统要求与隐私](README.md)
+
+</details>
 
 Hold to talk on your Mac, then release to send your voice to the current Codex chat. Even the pause before “forty-five minutes” comes through.
 
@@ -19,11 +63,15 @@ If you can’t run commands on my Mac, guide me step by step.
 
 [**Copy the prompt on the website**](https://dhcfe.github.io/neko-voice/?lang=en) · [Try the recorder](https://dhcfe.github.io/neko-voice/?lang=en#demo) · [Download for Mac](https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip) · [Deployment notes](AGENTS.md)
 
-[![Same request, two tones. Watch the 30-second English film.](docs/media/neko-voice-en.webp)](https://dhcfe.github.io/neko-voice/?lang=en#film)
+## Same request, two tones
 
-[**Watch in English · 30 seconds**](https://dhcfe.github.io/neko-voice/?lang=en#film) · [中文版](https://dhcfe.github.io/neko-voice/?lang=zh#film) · [Download the English MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-en.mp4)
+Listen for the pause before “forty-five minutes” on the second take. The first time, Codex changes the timer. The second time, it asks whether to try one session first.
 
-“Let’s set the default timer to forty-five minutes.” Listen for the pause in the second take. The film shows how to send with the keyboard, save a draft with the green mic, and preview audio in the plugin. The voices were synthesized with Gemini TTS in Google AI Studio. Codex responses are scripted for the film.
+https://github.com/user-attachments/assets/08ad0fd8-abc5-4300-a2bf-5006853ebce6
+
+[**Watch with captions · 46s**](https://dhcfe.github.io/neko-voice/?lang=en#film) · [Download English MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-en.mp4?v=6) · [Download Chinese MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-zh.mp4?v=6)
+
+<sub>AI soundtrack “Mallet Pop” · Gemini TTS voices · Scripted Codex responses. The web demo plays back locally in your browser.</sub>
 
 ## Start talking
 

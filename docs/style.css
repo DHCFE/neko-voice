@@ -8,9 +8,14 @@ header{border-bottom:1px solid var(--edge);height:78px;position:relative;z-index
 .brand{font-weight:850;font-size:23px;letter-spacing:-1px;gap:9px;white-space:nowrap}
 nav{gap:clamp(18px,2.5vw,46px);font-size:15px;font-weight:600}
 .github{border:1.5px solid;border-radius:99px;padding:7px 16px}.github:hover{background:var(--ink);color:var(--paper)}
-.languages{display:flex;align-items:center;gap:1px;background:#201e1810;border-radius:99px;padding:3px}
-.languages button{font-size:14px;line-height:1.3;font-weight:600;padding:7px 13px;border-radius:99px;transition:background .16s,color .16s}
-.languages button[aria-pressed="true"]{color:var(--paper);background:var(--ink)}
+.languages{display:grid;grid-template-columns:1fr 1fr;position:relative;isolation:isolate;background:#201e1810;border-radius:99px;padding:3px}
+.languages::before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 3px);border-radius:inherit;background:var(--ink);z-index:-1}
+:lang(en).languages::before{transform:translateX(100%)}
+@media(prefers-reduced-motion:no-preference){
+  .languages::before{transition:transform .21s cubic-bezier(.2,.7,.2,1)}
+}
+.languages button{font-size:14px;line-height:1.3;font-weight:600;padding:7px 9px;border-radius:99px;transition:color .15s}
+.languages button[aria-pressed="true"]{color:var(--paper)}
 
 .hero{
   display:grid;
@@ -116,6 +121,8 @@ small{color:var(--sub);font-size:13px}
 .program small{display:block;color:#bcb9af;margin-top:18px}
 figure{min-width:0;margin:0}
 .projector{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:16px;isolation:isolate;background:#111;box-shadow:0 18px 55px #100d082b}
+.program .score{margin-top:3px}
+.projector canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #movie{display:block;width:100%;height:100%;object-fit:contain}
 #movie::cue{font:500 100% system-ui,sans-serif;background:#171615ed;color:#fff}
 #start-film:not([hidden]){position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;padding-left:5%;outline-offset:-6px}
@@ -161,7 +168,7 @@ footer{border-top:1px solid var(--edge);padding-block:32px;font-size:14px}footer
   .actions{gap:18px}
   .primary{font-size:15px;padding:14px 20px}
   .wrap{padding:65px var(--space)}
-  .languages button{padding:7px 10px}
+  .languages button{padding:7px 6px}
   #copy{min-width:172px}
   .sample{font-size:15px;padding:8px 12px;gap:5px}
   .takes{gap:10px}
@@ -221,7 +228,7 @@ footer{border-top:1px solid var(--edge);padding-block:32px;font-size:14px}footer
 @media(max-width:510px){
   .hero{padding-top:30px}
   .lead{font-size:clamp(14px,3.88vw,15px);margin-top:16px}
-  .languages button{padding:7px 9px;font-size:13px}
+  .languages button{padding:7px 5px;font-size:13px}
   .github{font-size:13px}
   #copy{min-width:150px}
   .machine{margin-top:-3%}
@@ -248,7 +255,7 @@ footer{border-top:1px solid var(--edge);padding-block:32px;font-size:14px}footer
   .brand{font-size:17px}
 }
 @media(max-width:380px){
-  .languages button{padding-inline:7px}.github{padding-inline:8px}
+  .languages button{padding-inline:3px}.github{padding-inline:8px}
   nav{gap:7px}.brand{gap:4px;font-size:16px}header{gap:3px}
   .sample{padding:8px}
   .actions{gap:9px}
