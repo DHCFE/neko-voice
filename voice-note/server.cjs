@@ -1,5 +1,6 @@
 const page=require('node:fs').readFileSync(__dirname+'/index.html','utf8')
-const uri='ui://voice-note/recorder-v510.html',mimeType='text/html;profile=mcp-app'
+const version=require('./.codex-plugin/plugin.json').version
+const uri=`ui://voice-note/recorder-${version}.html`,mimeType='text/html;profile=mcp-app'
 const resource={uri,name:'原声录音',mimeType,_meta:{ui:{prefersBorder:false,permissions:{microphone:{}},csp:{connectDomains:[],resourceDomains:['blob:','data:']}},'openai/ui':{availableDisplayModes:['inline','fullscreen']}}}
 const schema=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
 const id={type:'string',pattern:'^[a-f0-9]{32}$'},index={type:'integer',minimum:0,maximum:29}
@@ -92,7 +93,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line',async 
  try{
  const q=JSON.parse(line);id=q.id;if(id===undefined)return
  let r
- if(q.method==='initialize')r={protocolVersion:q.params.protocolVersion,capabilities:{tools:{},resources:{}},serverInfo:{name:'voice-note',version:require('./.codex-plugin/plugin.json').version}}
+ if(q.method==='initialize')r={protocolVersion:q.params.protocolVersion,capabilities:{tools:{},resources:{}},serverInfo:{name:'voice-note',version}}
  else if(q.method==='tools/list')r={tools}
  else if(q.method==='resources/list')r={resources:[resource]}
  else if(q.method==='resources/templates/list')r={resourceTemplates:[]}

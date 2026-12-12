@@ -93,7 +93,9 @@ if(info.marketplaceName!=='voice-local'||fs.realpathSync(info.installedRoot)!==f
 JS
 codex plugin add voice-note@voice-local --json > "$stage/plugin.json"
 installed="$(node -p 'require(process.argv[1]).installedPath' "$stage/plugin.json")"
-[[ -f "$installed/native.cjs" ]] && cmp -s voice-note/native.cjs "$installed/native.cjs" && cmp -s voice-note/server.cjs "$installed/server.cjs" && cmp -s voice-note/batch.cjs "$installed/batch.cjs" && cmp -s voice-note/skills/voice-note/SKILL.md "$installed/skills/voice-note/SKILL.md" || fail '插件缓存与项目版本不同，请检查安装目录。'
+for file in index.html native.cjs server.cjs batch.cjs skills/voice-note/SKILL.md; do
+  cmp -s "voice-note/$file" "$installed/$file" || fail "插件缓存中的 $file 与项目版本不同，请检查安装目录。"
+done
 node scripts/doctor.cjs "$installed" --offline
 if ! $reuse; then
   if [[ -d "$dest" ]]; then mv "$dest" "$stage/previous.app"; fi

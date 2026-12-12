@@ -36,7 +36,12 @@ async function check() {
     const {tools}=await request('tools/list')
     if(hello.serverInfo.version!==version||!['receive_voice_note','acknowledge_voice_note','open_voice_note','receive_voice_batch','acknowledge_voice_batch'].every(n=>tools.some(t=>t.name===n)))
       throw Error('插件版本不匹配，请重新安装。')
-    console.log('✓ 原声插件 '+version+' 已启用，新进程可启动')
+    const uri=tools.find(t=>t.name==='open_voice_note')?._meta?.ui?.resourceUri
+    const panel=(await request('resources/read',{uri})).contents?.[0]
+    if(!uri?.includes(version)||panel?.mimeType!=='text/html;profile=mcp-app'||
+        panel.text!==fs.readFileSync(path.join(__dirname,'../voice-note/index.html'),'utf8'))
+      throw Error('录音面板与项目版本不匹配，请重新安装插件。')
+    console.log('✓ 原声插件 '+version+' 已启用，已校验内嵌录音面板')
     if(process.argv.includes('--offline'))return
     const reader=require(path.join(dir,'native.cjs'))
     let health

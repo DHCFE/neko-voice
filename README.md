@@ -53,9 +53,9 @@ Hold and release, or tap once to start and tap again to stop. In tap mode, about
 
 The desktop button appears only when Codex is in front. Right-click it to open settings or hide it. Reopen Neko Voice to bring it back. Tap mode estimates pauses from sound levels on your Mac. It cancels after about ten seconds if it detects no sustained sound. Hold the button if your surroundings are noisy or you like to pause while you speak.
 
-**The message box shows a reference to your audio.** For playback or a transcript, ask Codex to open Voice Note. Record in the panel, listen back and select the transcript option before sending.
+**The message box shows a reference to your audio.** For playback or a transcript, ask Codex to open Voice Note. Tap the orange record key, then stop and drag the waveform to listen back. Turn on the transcript switch before sending. Holding the record key sends on release. Slide up to cancel.
 
-Mac helper 1.4.0 · Codex plugin 6.3.0 · MIT
+Mac helper 1.4.0 · Codex plugin 6.4.0 · MIT
 
 ## Record several takes
 
@@ -188,9 +188,9 @@ https://github.com/user-attachments/assets/67bdf0ac-0fab-419e-b39d-6cfab01fda39
 
 </details>
 
-桌面录音键只在 Codex 位于前台时显示。右键可打开设置或隐藏，重新打开 Neko Voice 可恢复显示。轻点模式通过本机音量估算停顿，不进行语音识别，嘈杂环境或长停顿时建议按住说话。轻点后约 10 秒没有检测到持续的声音会取消。输入框里显示的是原声引用，**不会自动填入转写文本**。想试听或要逐字稿时，可以说「打开原声听写」使用面板。
+桌面录音键只在 Codex 位于前台时显示。右键可打开设置或隐藏，重新打开 Neko Voice 可恢复显示。轻点模式通过本机音量估算停顿，不进行语音识别，嘈杂环境或长停顿时建议按住说话。轻点后约 10 秒没有检测到持续的声音会取消。输入框里显示的是原声引用，**不会自动填入转写文本**。想试听或要逐字稿时，可以说「打开原声听写」。轻点橙色录音键，停止后可拖动波形定位、试听，发送前可打开「逐字稿」。按住录音键说话会在松开时发送，上滑松开可取消。
 
-macOS 助手 1.4.0 · Codex 插件 6.3.0 · MIT
+macOS 助手 1.4.0 · Codex 插件 6.4.0 · MIT
 
 ## 连续录几段
 
