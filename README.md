@@ -30,6 +30,8 @@ https://github.com/user-attachments/assets/08ad0fd8-abc5-4300-a2bf-5006853ebce6
 
 [**Watch with captions · 46s**](https://dhcfe.github.io/neko-voice/?lang=en#film) · [Download English MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-en.mp4?v=6) · [Download Chinese MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-zh.mp4?v=6)
 
+The film shows the earlier cat recorder. From 1.4.2, both desktop icons leave your recordings in a draft until you click Send.
+
 <sub>AI soundtrack “Mallet Pop” · Gemini TTS voices · Scripted Codex responses. The web demo plays back locally in your browser.</sub>
 
 ## Start talking
@@ -40,7 +42,7 @@ Keep a local Codex chat in front with an empty composer. Pick a desktop button d
 | --- | --- | --- |
 | **Control + Space** | Hold to talk, release to finish | Submits once to the verified chat. A busy chat may queue your message. |
 | <img src="docs/media/green.png" width="40" alt=""> **Green mic** | Tap or hold | Adds the reference to your draft. Record another take or send it yourself. |
-| <img src="docs/media/cat.png" width="40" alt=""> **Cat recorder** | Tap or hold | Submits when recording ends. A previous voice draft stays manual. |
+| <img src="docs/media/cat.png" width="40" alt=""> **Cat recorder** | Tap or hold | Adds one reference per take. Click Send yourself when you’re done. |
 
 Hold and release, or tap once to start and tap again to stop. In tap mode, about two seconds of quiet after speaking also ends the recording. **Esc** cancels the current take. Drag the button to move it.
 
@@ -55,11 +57,11 @@ The desktop button appears only when Codex is in front. Right-click it to open s
 
 **The message box shows a reference to your audio.** For playback or a transcript, ask Codex to open Voice Note. Tap the orange record key, then stop and drag the waveform to listen back. Turn on the transcript switch before sending. Holding the record key sends on release. Slide up to cancel.
 
-Mac helper 1.4.1 · Codex plugin 6.4.0 · MIT
+Mac helper 1.4.2 · Codex plugin 6.4.0 · MIT
 
 ## Record several takes
 
-- **Send them together.** Hold the green mic, say the first part and release. You can immediately start the next take. Tapping works too. Once all the references appear, add any text and send the message yourself. The plugin retrieves distinct takes in message order and skips expired ones.
+- **Send them together.** Hold either desktop icon, say the first part and release. You can immediately start the next take. Tapping works too. Once all the references appear, add any text and send the message yourself. The plugin retrieves distinct takes in message order and skips expired ones.
 - **Send them separately.** With an empty message box, hold Control + Space for each take and release to send. Start the next recording while the previous one is being submitted. The helper writes them in order after checking for Send or Queue. If it cannot verify the control, check the draft. A shortcut used after an existing voice draft keeps the combined draft manual. Esc cancels only the take in progress.
 - **Already typed something?** Your text stays in place. Use Copy reference to paste the recording yourself, or right-click the desktop button to recover pending takes in order. If you see a request to check whether a message went through, look at both the chat and the message box before trying again.
 - **Up to ten takes can wait at once.** Each expires after ten minutes. At capacity, the helper asks you to deal with the pending takes and keeps the oldest one. Stay in the same chat until submission finishes.
@@ -68,7 +70,7 @@ Mac helper 1.4.1 · Codex plugin 6.4.0 · MIT
 
 1. Open the Codex desktop app. If you are installing manually, review the downloaded source, extract it with hidden files intact and double-click **install.command**. You can also run `bash install.command` from the project folder.
 2. Choose the green mic or the cat. In Neko Voice, allow microphone access and open System Settings to enable Accessibility for **Neko Voice**. The window updates automatically. Handle any Touch ID or password prompt yourself. Screen Recording and Input Monitoring are unnecessary.
-3. Open a new, empty local Codex chat. To review before sending, choose the green mic and hold it until you see a waveform. Say “What three numbers did I say? Three, five, seven.” Release, check the reference and click Send. See whether Codex heard the numbers. Use a phrase without private details.
+3. Open a new, empty local Codex chat. To review before sending, choose either desktop icon and hold it until you see a waveform. Say “What three numbers did I say? Three, five, seven.” Release, check the reference and click Send. See whether Codex heard the numbers. Use a phrase without private details.
 
 If you used the setup prompt above, go straight to the test in a new chat. No additional API key or third-party transcription service is required.
 
@@ -169,6 +171,8 @@ https://github.com/user-attachments/assets/67bdf0ac-0fab-419e-b39d-6cfab01fda39
 
 [**双语字幕版 · 46 秒**](https://dhcfe.github.io/neko-voice/?lang=zh#film) · [下载中文 MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-zh.mp4?v=6) · [下载英文 MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-en.mp4?v=6)
 
+短片展示的是旧版小猫。从 1.4.2 起，小猫和绿色麦克风都只把录音加入草稿，最后由你点发送。
+
 <sub>AI 配乐《马林巴流行》 · Gemini TTS 合成配音 · Codex 回复为情境演示。网页试玩的声音只在当前浏览器里回放。</sub>
 
 ## 说一句，还是多录几段？
@@ -179,7 +183,7 @@ https://github.com/user-attachments/assets/67bdf0ac-0fab-419e-b39d-6cfab01fda39
 | --- | --- | --- |
 | **Control + 空格** | 按住说话，松开结束 | 核对输入框后自动发送，Codex 正在回复时可排队 |
 | <img src="docs/media/green.png" width="40" alt=""> **绿色麦克风** | 轻点或按住 | **只填入**。可连录多段，自己点发送 |
-| <img src="docs/media/cat.png" width="40" alt=""> **小猫录音机** | 轻点或按住 | **自动发送**。有原声草稿时只追加，保留你确认发送的机会 |
+| <img src="docs/media/cat.png" width="40" alt=""> **小猫录音机** | 轻点或按住 | **只填入**。每段追加一个编号，最后自己点发送 |
 
 轻点开始录音后，再点一次或停顿约两秒结束。按住录音时松开结束。按 **Esc** 取消当前这段。拖动图标可移动位置。
 
@@ -192,11 +196,11 @@ https://github.com/user-attachments/assets/67bdf0ac-0fab-419e-b39d-6cfab01fda39
 
 桌面录音键只在 Codex 位于前台时显示。右键可打开设置或隐藏，重新打开 Neko Voice 可恢复显示。轻点模式通过本机音量估算停顿，不进行语音识别，嘈杂环境或长停顿时建议按住说话。轻点后约 10 秒没有检测到持续的声音会取消。输入框里显示的是原声引用，**不会自动填入转写文本**。想试听或要逐字稿时，可以说「打开原声听写」。轻点橙色录音键，停止后可拖动波形定位、试听，发送前可打开「逐字稿」。按住录音键说话会在松开时发送，上滑松开可取消。
 
-macOS 助手 1.4.1 · Codex 插件 6.4.0 · MIT
+macOS 助手 1.4.2 · Codex 插件 6.4.0 · MIT
 
 ## 连续录几段
 
-- **想一起发**，按住绿色麦克风说第一段，松开后可以立刻再按住说第二段。也可以每段都用轻点模式。等输入框里的编号齐了，再加文字或点发送。插件按消息中不同编号出现的顺序取回各段，遇到失效的编号仍会继续处理后面几段。
+- **想一起发**，按住小猫或绿色麦克风说第一段，松开后可以立刻再按住说第二段。也可以每段都用轻点模式。等输入框里的编号齐了，再加文字或点发送。插件按消息中不同编号出现的顺序取回各段，遇到失效的编号仍会继续处理后面几段。
 - **想逐条发**，按住 Control + 空格，说完松开，接着按下一次即可。新录音可以在上一段提交完成前开始，写入会依次进行。助手会先确认「发送」或「排队」可用。无法确认时请检查草稿，不会反复尝试提交。快捷键接在已有原声草稿后也要手动发送。Esc 仅取消正在录的这一段。
 - **已有手写文字**，助手保留原稿。点击「复制编号」后自行粘贴，或右键录音键选「找回录音」，按时间逐条找回仍有效的编号。若出现「请核对是否已发送」，先看对话和输入框，避免重复发送。
 - **最多同时暂存 10 段**，每段各有 10 分钟有效期。录完尽快发送。满额时会提示先处理已有录音，不会挤掉第一段。不要在录制或发送中切换对话。
@@ -205,7 +209,7 @@ macOS 助手 1.4.1 · Codex 插件 6.4.0 · MIT
 
 1. 在 Mac 打开支持本地插件的 Codex 桌面应用，解压项目，双击 **install.command**。保留解压出来的完整目录结构。终端里也可以在项目根目录执行 `bash install.command`。
 2. 先选绿色麦克风或小猫录音机。在「原声」窗口点 **允许**，授权麦克风。点 **去设置**，在辅助功能里启用 **Neko Voice**。窗口会自动更新状态。系统要求 Touch ID 或密码时由本人确认。无需开启屏幕录制或输入监控。
-3. 点 **前往 Codex**，开一个空白新对话。要先检查草稿，可选绿色麦克风，按住它，看到波形后说一句「请告诉我刚才说的数字，三五七」，松开鼠标，检查输入框里的编号后手动发送。看回复是否听对。请在这个测试里避免使用私人信息。
+3. 点 **前往 Codex**，开一个空白新对话。按住小猫或绿色麦克风，看到波形后说一句「请告诉我刚才说的数字，三五七」，松开鼠标，检查输入框里的编号后手动发送。看回复是否听对。请在这个测试里避免使用私人信息。
 
 如果你已用上方提示词安装，直接打开新对话试录即可。无需额外 API Key 或第三方转写服务。
 

@@ -3,15 +3,13 @@ import Foundation
 enum FloatingStyle:String, CaseIterable {
     case green, cat
     var title:String { self == .green ? "绿色麦克风" : "小猫录音机" }
-    var action:String { self == .green ? "只填入，自己发" : "录完自动发" }
+    var action:String { "只填入，手动发" }
 }
 
 enum RecordingSource {
-    case shortcut, buttonHold, buttonTap, pet
-    var sendsAutomatically:Bool { self == .shortcut || self == .pet }
-    func delivery(_ style:FloatingStyle)->Self {
-        self != .shortcut && style == .cat ? .pet:self
-    }
+    case shortcut, buttonHold, buttonTap
+    // Icon choice is cosmetic. No desktop gesture may submit a message.
+    var sendsAutomatically:Bool { self == .shortcut }
     var releaseEndsRecording:Bool { self == .buttonHold }
 
     static func afterMouseUp(duration:TimeInterval, dragged:Bool)->RecordingSource? {

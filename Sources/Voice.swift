@@ -85,7 +85,7 @@ final class Inbox {
         case "P":
             return queue.sync {
                 let snapshot:[String:Any]=["protocol":2,"mic":health.mic,"ax":health.ax,
-                    "busy":health.busy,"pending":!entries.isEmpty,
+                    "busy":health.busy,"pending":!entries.isEmpty,"buttonDraftOnly":true,
                     "shortcut":health.shortcut, "registered":health.registered,"conflict":health.conflict,"floating":health.floating,"style":health.style]
                 return try? JSONSerialization.data(withJSONObject:snapshot)
             }

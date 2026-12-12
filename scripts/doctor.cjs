@@ -56,7 +56,7 @@ async function check() {
     if(status!=='unavailable')throw Error('插件与助手通信异常 · '+status)
     console.log('✓ 本机通道已连通，未使用麦克风或读取录音')
     console.log('  麦克风 '+(health.mic?'已允许':'待允许')+'    辅助功能 '+(health.ax?'已允许':'待允许'))
-    if(health.floating)console.log(health.style==='cat'?'  小猫录音机 · 录完自动发送':'  绿色麦克风 · 只填入，自己发')
+    if(health.floating)console.log((health.style==='cat'?'  小猫录音机':'  绿色麦克风')+(health.style==='cat'&&!health.buttonDraftOnly?' · 旧版，录完自动发送':' · 只填入草稿，手动发送'))
     if(!health.mic||!health.ax) {
       console.log('请在原声窗口完成两项授权。双击“原声”或在 Codex 按快捷键也能继续。')
       if(!health.ax)console.log('若辅助功能开关已开但自检仍未通过，请确认是当前版本。升级后可在系统设置中移除旧的 Neko Voice，再用「＋」添加 ~/Applications/Neko Voice.app。')

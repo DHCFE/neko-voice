@@ -84,7 +84,7 @@ struct SetupView: View {
                 choice(.green)
                 choice(.cat)
             }
-            Text("按住说话，松开结束。也可以轻点开始，再点一次或停顿约两秒结束。")
+            Text("按住说话，松开填入草稿。也可轻点开始，再点一次或停顿约两秒结束。")
                 .foregroundStyle(.secondary).font(.callout).fixedSize(horizontal:false,vertical:true)
                 .padding(.top,9).padding(.bottom,14)
             Divider().padding(.bottom,12)
@@ -105,7 +105,7 @@ struct SetupView: View {
                     .foregroundColor(.orange).padding(.top,12)
             }
             Divider().padding(.vertical,16)
-            Text(state.ready ? "录音时按 Esc 取消。绿色麦克风可以连录多段再一起发。发送后，当前对话可读取原声。" :
+            Text(state.ready ? "小猫和麦克风都能连录多段，最后自己点「发送」。按 Esc 取消当前录音。" :
                     "录音暂存在本机内存。发送后，当前对话可读取原声，音频可能保留在会话历史中。")
                 .font(.callout).foregroundStyle(.secondary).lineSpacing(2).fixedSize(horizontal:false,vertical:true)
             HStack {

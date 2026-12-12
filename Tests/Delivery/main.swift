@@ -227,7 +227,7 @@ final class SimulatedEditor:DeliveryEditor {
 }
 let editor=SimulatedEditor.current, writer=ComposerWriter<SimulatedEditor>()
 let notes=Inbox(test:true)
-let refs=(0..<9).map{_ in notes.add(wave(Data(count:12000)))!}
+let refs=(0..<10).map{_ in notes.add(wave(Data(count:12000)))!}
 typealias Target=TakeTarget<SimulatedEditor>
 func writeTake(_ index:Int,_ source:RecordingSource,_ t:Target?=nil,expect:Issue?=nil){
     do {
@@ -324,11 +324,11 @@ let before=SimulatedEditor.current, after=SimulatedEditor(before.thread)
 before.duringSend={next=try! Target.locate(); SimulatedEditor.current=after}
 writeTake(0,.shortcut)
 writeTake(1,.shortcut,next)
-writeTake(2,.buttonTap.delivery(.cat))
-precondition(before.messages==["请听原声 "+refs[0]] && after.messages==refs[1...2].map{"请听原声 "+$0})
-writeTake(3,.buttonHold.delivery(.green))
-writeTake(4,.buttonHold.delivery(.cat))
-precondition(after.messages.count==2 && after.value==VoiceDraft(ids:Array(refs[3...4])).text)
+writeTake(2,.buttonTap)
+precondition(before.messages==["请听原声 "+refs[0]] && after.messages==["请听原声 "+refs[1]] && after.value==VoiceDraft(ids:[refs[2]]).text)
+writeTake(3,.buttonHold)
+writeTake(4,.buttonHold)
+precondition(after.messages.count==1 && after.value==VoiceDraft(ids:Array(refs[2...4])).text)
 after.value=""
 let stale=try Target.locate()
 SimulatedEditor.current=SimulatedEditor(after.thread)
@@ -337,4 +337,18 @@ let lost=SimulatedEditor.current
 lost.duringSend={SimulatedEditor.current=SimulatedEditor()}
 writeTake(6,.shortcut,expect:.submit)
 precondition(lost.messages.count==1 && SimulatedEditor.current.messages.isEmpty)
-print("PASS · queue labels, verified editor replacement, pet sends, manual drafts, no blind retry or stale editor reuse")
+print("PASS · queue labels, verified editor replacement, manual desktop drafts, no blind retry or stale editor reuse")
+
+let drafts=SimulatedEditor()
+SimulatedEditor.current=drafts
+for i in refs.indices {
+    writeTake(i,i.isMultiple(of:2) ? .buttonTap : .buttonHold)
+    precondition(drafts.messages.isEmpty && drafts.value==VoiceDraft(ids:Array(refs.prefix(i+1))).text)
+}
+let combined=VoiceDraft(ids:refs).text
+try drafts.send(combined) // Only this simulated user click should submit the ten takes.
+precondition(drafts.messages==[combined] && drafts.value=="")
+writeTake(0,.buttonHold)
+writeTake(1,.shortcut)
+precondition(drafts.messages==[combined] && drafts.value==VoiceDraft(ids:Array(refs.prefix(2))).text)
+print("PASS · ten desktop takes, one explicit send, then new draft protected from shortcut submission")
