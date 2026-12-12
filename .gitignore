@@ -18,3 +18,5 @@
 *.caf
 *.dSYM/
 .env.*
+*.ed25519
+*.sig

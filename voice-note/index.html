@@ -133,7 +133,7 @@ main:has(.paper[open]:not([hidden])) .timeline{height:clamp(24px,5vh,55px)}
     <div id="lcd">
       <figure id="window"><canvas id="sky" aria-hidden="true"></canvas>
         <div id="tip" role="alert" hidden></div>
-        <div class="progress" role="progressbar" aria-label="发送进度" hidden></div>
+        <div class="progress" role="progressbar" aria-label="填入进度" hidden></div>
       </figure>
       <div class="meter">
         <div class="readout"><output aria-label="时长" aria-live="off">00:00</output><span id="status" role="status">准备就绪</span></div>
@@ -153,7 +153,7 @@ main:has(.paper[open]:not([hidden])) .timeline{height:clamp(24px,5vh,55px)}
     </div>
   </div>
 </section>
-<details id="manual" hidden class="paper"><summary>手动发送录音</summary><p>请在 10 分钟内把这条消息发到当前对话。</p><div id="code"></div><button id="copyId">复制消息</button></details>
+<details id="manual" hidden class="paper"><summary>找回未填入的录音</summary><p>请确认桌面助手已启动、对话没有切换。若草稿里还没有这段，可在 10 分钟内找回。</p><div id="code"></div><button id="copyId">复制消息</button></details>
 <details class="paper" hidden id="slip" open><summary>逐字稿</summary><div id="text"></div><div class="meta"><span id="chars"></span><button id="copy">复制字稿</button></div></details>
 
 <audio hidden></audio></main>
@@ -366,36 +366,36 @@ function syncKeys(){
 function labelKey(i,id,label,symbol=symbols[i]){
  const b=buttons[i];b.id=id
  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+symbol+'</svg><span>'+label+'</span>'
- b.setAttribute('aria-label',({start:'开始录音',play:player.paused?'播放试听':'暂停试听',send:'发送原声',discard:'删除录音',retry:'再试一次'})[id]||label)
+ b.setAttribute('aria-label',({start:'开始录音',play:player.paused?'播放试听':'暂停试听',send:'填入草稿',discard:'删除录音',retry:'再试一次'})[id]||label)
 }
 function guide(){
  const hint=$('#hint')
  const hints={
-  idle:'轻点录音可试听，按住说话松开发送',
+  idle:'按住说话，松开填入。录完几段后自己点发送',
   access:'允许使用麦克风后，就可以录音了',
-  record:'轻点停止后可试听，也可以直接发送',
-  paused:'继续录音，或停止后试听',
-  review:'拖动波形定位，原声将发送到当前对话',
-  sending:'正在将原声交给当前对话',
+  record:'点停止自动填入，也可先点试听',
+  paused:'继续录音、试听或停止并填入',
+  review:'拖动波形试听，点填入后可继续录',
+  sending:'正在追加到当前草稿',
   remove:'点「保留」返回，删除后无法恢复',
   replace:'点「保留」返回，重录会替换原录音',
   error:'请检查麦克风权限和输入设备'
  }
- hint.textContent=gesture?.long&&state==='record'?(gesture.cancel?'把手移回按钮可继续录音':gesture.source==='key'?'松开空格发送，按 Esc 取消':'松开发送，向上滑动取消'):
+ hint.textContent=gesture?.long&&state==='record'?(gesture.cancel?'把手移回按钮可继续录音':gesture.source==='key'?'松开空格填入，按 Esc 取消':'松开填入，向上滑动取消'):
    $('#trans').checked&&state==='review'?'发送后，逐字稿会显示在这里':hints[state]
 }
 $('#trans').onchange=guide
 function setup(){
- const modes={idle:[null,'start'],access:[],record:['pause','stop','send'],paused:['resume','stop','send'],review:['play','again','send'],remove:['back','discard'],replace:['back','replace'],sending:[],error:[null,'retry']}
- const labels={again:'重录',retry:'重试',replace:'重录',back:'保留',discard:'删除',resume:'继续',pause:'暂停',stop:'停止'}
+ const modes={idle:[null,'start'],access:[],record:['pause','stop','preview'],paused:['resume','stop','preview'],review:['play','again','send'],remove:['back','discard'],replace:['back','replace'],sending:[],error:[null,'retry']}
+ const labels={again:'重录',retry:'重试',replace:'重录',back:'保留',discard:'删除',resume:'继续',pause:'暂停',stop:'停止',preview:'试听'}
  const base=['play','start','send']
- const cn=['试听',state==='access'?'准备中':'录音',state==='sending'?'发送中':'发送']
- const sym={resume:symbols[3],pause:symbols[1],stop:symbols[2],discard:'<path d="'+icons.cancel+'"/>',back:'<path d="'+icons.back+'"/>',again:'<path d="'+icons.again+'"/>'}
+ const cn=['试听',state==='access'?'准备中':'录音',state==='sending'?'填入中':'填入']
+ const sym={preview:symbols[3],resume:symbols[3],pause:symbols[1],stop:symbols[2],discard:'<path d="'+icons.cancel+'"/>',back:'<path d="'+icons.back+'"/>',again:'<path d="'+icons.again+'"/>'}
  buttons.forEach((b,i)=>{
   const name=modes[state][i]
   labelKey(i,name||base[i],labels[name]||cn[i],sym[name]||symbols[[3,0,4][i]])
   b.disabled=!name
-  if(i===1)b.title=state==='idle'?'按住说话，松开发送 · 上滑取消 · 轻点录音后可试听（最长 2 分钟）':''
+  if(i===1)b.title=state==='idle'?'按住说话，松开填入 · 上滑取消 · 轻点录音后可试听（最长 2 分钟）':''
   b.onclick=!name?null:name==='play'?listen:name==='send'?()=>{
    if(state==='record'||state==='paused')stopRecording()
    if(state==='review'&&blob)submit()
@@ -440,7 +440,7 @@ const desk=$('#desk'), primary=buttons[1],threshold=350
 let gesture=null,keyDown=false,justReleased=null
 function indicate(g){
  if(!g||g!==gesture||state!=='record')return
- msg(g.cancel?'松开取消':g.long?'松开发送':'正在录音');guide()
+ msg(g.cancel?'松开取消':g.long?'松开填入':'正在录音');guide()
 }
 function begin(source,e){
  const g=gesture={source,pointer:e.pointerId,start:performance.now(),y:e.clientY,long:source==='key',cancel:false}
@@ -578,6 +578,7 @@ function release(){
  stream?.getTracks().forEach(t=>{t.onended=null;t.stop()});stream=null;ctx?.close();ctx=null
 }
 function clearAudio(){
+ releaseTarget()
  release();paused=false;player.pause();URL.revokeObjectURL(player.src);player.removeAttribute('src');player.load();data=blob=null;count=0;levels=[];draw()
 }
 function recover(text){
@@ -585,6 +586,11 @@ function recover(text){
  ++token;release()
  if(blob)show('review','已保留原录音',text)
  else show('error','麦克风不可用',text)
+}
+let draftTarget=null
+function releaseTarget(){
+ const pending=draftTarget;draftTarget=null
+ pending?.then(id=>id&&tool('cancel_voice_draft',{id})).catch(()=>{})
 }
 async function record(){
  const mine=++token
@@ -595,6 +601,8 @@ async function record(){
  if(token!==mine)return
  const input=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,autoGainControl:false,noiseSuppression:false}})
  if(token!==mine){input.getTracks().forEach(t=>t.stop());return}
+ releaseTarget()
+ draftTarget=tool('prepare_voice_draft',{}).then(r=>r.id||null).catch(()=>null)
  stream=input
  proc=context.createScriptProcessor(1024,1,1)
  context.createMediaStreamSource(input).connect(proc);proc.connect(context.destination)
@@ -605,7 +613,7 @@ async function record(){
  const a=e.inputBuffer.getChannelData(0);let peak=0
  for(let v of a){peak=Math.max(peak,Math.abs(v));data[count++]=Math.max(-32768,Math.min(32767,v*32767));if(count===data.length)break}
  levels.push(peak);draw()
- if(count===data.length)stopRecording('已录满 2 分钟')
+ if(count===data.length)actions.stop()
  }
  input.getAudioTracks()[0].onended=()=>stopRecording('麦克风已断开')
  show('record','正在录音');indicate(gesture)
@@ -651,7 +659,8 @@ $('#seek').oninput=e=>{player.currentTime=count/24000*e.target.value/1000;update
 const actions={
  start:record,retry:record,replace:record,
  pause(){hold(true);show('paused','已暂停')},resume(){hold(false);show('record','正在录音')},
- stop(){stopRecording()},
+ preview(){stopRecording()},
+ stop(){stopRecording();if(state==='review'&&blob)submit()},
  again(){player.pause();returnState=state;show('replace','重新录音？')},
  cancel(){player.pause();returnState=state;if(stream)hold(true);show('remove','删除录音？')},
  back(){if(returnState==='review')show('review','录音完成');else actions.pause()},
@@ -681,7 +690,7 @@ addEventListener('message',e=>{
 })
 async function connect(){
  try{
- const init=await rpc('ui/initialize',{appInfo:{name:'voice-note',version:'6.4.0'},appCapabilities:{},protocolVersion:'2026-01-26'})
+ const init=await rpc('ui/initialize',{appInfo:{name:'voice-note',version:'6.5.0'},appCapabilities:{},protocolVersion:'2026-01-26'})
  post('ui/notifications/initialized',{})
  // Fixed side panels own their viewport. Only request a height from a
  // flexible host, without adding a margin on each resize round-trip.
@@ -710,7 +719,7 @@ connect()
 function progress(n){
  $('.progress').style.setProperty('--p',n+'%')
  $('.progress').setAttribute('aria-valuenow',n)
- msg(n===100?'正在交给对话…':'正在发送 · '+n+'%')
+ msg(n===100?'正在填入…':'正在暂存 · '+n+'%')
 }
 async function tool(name,args){
  const r=await rpc('tools/call',{name,arguments:args})
@@ -720,8 +729,9 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms))
 async function submit(){
  if(submitting||!blob)return
  submitting=true;player.pause()
- const started=performance.now();show('sending','正在发送');progress(0)
- const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
+ const started=performance.now();show('sending','正在暂存');progress(0)
+ const reserved=await draftTarget
+ const id=reserved||Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
  const transcribe=$('#trans').checked
  try{
  const bytes=new Uint8Array(await blob.arrayBuffer())
@@ -734,16 +744,23 @@ async function submit(){
   if(r.received!==offset+part.length)throw Error()
   progress(Math.floor(r.received*100/bytes.length))
  }
- }catch{submitting=false;show('review','未能发送','录音已保留，请检查连接后再次发送。');return}
- const prompt='请听原声 '+id
- const animation=delay(still.matches?0:Math.max(0,320-performance.now()+started))
- try{
- await rpc('ui/message',{role:'user',content:[{type:'text',text:prompt}]})
- await animation;success=performance.now()+2700
- clearAudio();show('idle','原声已发送');setTimeout(scene,2800);const seqSent=token;setTimeout(()=>{if(state==='idle'&&seqSent===token)msg('准备就绪')},1800)
  }catch{
- clearAudio();show('idle','请手动发送消息')
- $('#manual').hidden=false;$('#manual').open=true;$('#code').textContent=prompt;reveal($('#manual'))
+   submitting=false
+   releaseTarget()
+   draftTarget=tool('prepare_voice_draft',{}).then(r=>r.id||null).catch(()=>null)
+   show('review','未能暂存','录音已保留，检查连接后点填入重试。')
+   return
+ }
+ draftTarget=null
+ const prompt='请听原声 '+id
+ try{
+  if(!reserved||(await tool('append_voice_draft',{id})).status!=='inserted')throw Error()
+  success=performance.now()+2700
+  clearAudio();show('idle','已填入，可继续录');setTimeout(scene,2800)
+  const seqSent=token;setTimeout(()=>{if(state==='idle'&&seqSent===token)msg('准备就绪')},1800)
+ }catch{
+  clearAudio();show('idle','未能确认填入，请检查草稿')
+  $('#manual').hidden=false;$('#manual').open=true;$('#code').textContent=prompt;reveal($('#manual'))
  }
  submitting=false
  if(transcribe)watch(id)

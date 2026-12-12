@@ -27,10 +27,13 @@ fingerprint="$(shasum -a 256 Info.plist NekoVoice.icns Sources/*.swift voice-not
 reuse=false
 if [[ -e "$dest" ]]; then
   [[ ! -L "$dest" && "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$dest/Contents/Info.plist")" == "$bundle" ]] || fail '目标位置有其他程序，已停止安装。'
+  old="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$dest/Contents/Info.plist")"
+  new="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)"
+  node -e 'let [a,b]=process.argv.slice(1);if(![a,b].every(x=>/^\d+\.\d+\.\d+$/.test(x)))process.exit(1);let d=a.split(".").map((v,i)=>Number(v)-Number(b.split(".")[i])).find(Boolean);if(d>0)process.exit(1)' "$old" "$new" || fail '不会降级或覆盖版本异常的 Neko Voice。'
   if [[ -f "$dest/Contents/Resources/build.sha256" && "$(cat "$dest/Contents/Resources/build.sha256")" == "$fingerprint" ]] && codesign --verify --strict "$dest"; then
     reuse=true
   else
-    if [[ -z "${NEKO_SIGN_IDENTITY:-}" ]] && codesign -dvv "$dest" 2>&1 | grep -q '^Authority='; then
+    if [[ -z "${NEKO_SIGN_IDENTITY:-}" ]] && codesign -dvv "$dest" 2>&1 | grep '^Authority=' >/dev/null; then
       fail '已安装版使用证书签名。请用相同的 NEKO_SIGN_IDENTITY 更新，避免影响权限。'
     fi
     if pgrep -u "$UID" -x NekoVoice >/dev/null; then
@@ -42,12 +45,17 @@ if ! $reuse; then require_swift; fi
 mkdir -p "$HOME/Applications"
 stage="$(mktemp -d "$HOME/Applications/.neko-build.XXXXXX")"
 success=false
+newmarket=false
+newapp=false
 cleanup(){
   if ! $success; then
+    if $newapp && [[ -d "$dest" ]]; then mv "$dest" "$stage/rejected.app"; fi
     if [[ -d "$stage/previous.app" && ! -e "$dest" ]]; then mv "$stage/previous.app" "$dest"; fi
+    if $newmarket && [[ -d "$stable" ]]; then mv "$stable" "$stage/failed-market"; fi
     if [[ -d "$stage/previous-market" ]]; then
       if [[ -e "$stable" ]]; then mv "$stable" "$stage/failed-market"; fi
       mv "$stage/previous-market" "$stable"
+      codex plugin marketplace add "$stable" --json >/dev/null && codex plugin add voice-note@voice-local --json >/dev/null || echo '需重新检查插件注册'
     fi
   fi
   if [[ ! -d "$stage/previous.app" && ! -d "$stage/previous-market" ]] || $success; then
@@ -69,7 +77,7 @@ else
   xcrun swiftc -O -whole-module-optimization -module-name NekoVoice Sources/*.swift -o "$app/Contents/MacOS/NekoVoice"
   codesign --force --sign "${NEKO_SIGN_IDENTITY:--}" --identifier "$bundle" "$app"
   codesign --verify --strict "$app"
-  if [[ -d "$dest" ]] && codesign -dvv "$dest" 2>&1 | grep -q '^Authority='; then
+  if [[ -d "$dest" ]] && codesign -dvv "$dest" 2>&1 | grep '^Authority=' >/dev/null; then
     req="$(codesign -d -r- "$dest" 2>&1 | sed -n 's/^designated => //p')"
     [[ -n "$req" ]] && codesign --verify -R="$req" "$app" || fail '签名身份不一致，未替换现有程序。'
   fi
@@ -85,6 +93,7 @@ if [[ "$market" == "$stable" && "$ROOT" != "$stable" ]]; then
     mv "$stable" "$stage/previous-market"
   fi
   mv "$stage/market" "$stable"
+  newmarket=true
 fi
 codex plugin marketplace add "$market" --json > "$stage/source.json"
 node - "$market" "$stage/source.json" <<'JS'
@@ -100,6 +109,8 @@ node scripts/doctor.cjs "$installed" --offline
 if ! $reuse; then
   if [[ -d "$dest" ]]; then mv "$dest" "$stage/previous.app"; fi
   mv "$app" "$dest"
+  newapp=true
+  codesign --verify --strict "$dest" || fail '校验失败，恢复原版。'
 fi
 success=true
 echo "✓ 已安装 $dest"
@@ -108,7 +119,8 @@ if [[ "${1:-}" != --no-launch ]]; then
   node scripts/doctor.cjs "$installed" || { code=$?; [[ "$code" == 2 ]] || exit "$code"; }
 fi
 
-echo '在 Codex 中打开一个空白对话，任选一种方式说话。'
-echo '  ① 按住 Control + 空格说话，松开发送。若有冲突，以原声窗口的键帽为准。'
+echo '在 Codex 里说话，已有文字也可以继续录。'
+echo '  ① 按住 Control + 空格说话，松开只在草稿末尾追加，最后自己点发送。若有冲突，以原声窗口的键帽为准。'
 echo '  ② 轻点或按住桌面录音键。两种图标都只填入草稿，可连录多段再点发送。'
-echo '右键图标可切换外观。录音时按 Esc 取消。'
+echo '右键图标可检查更新或切换外观。录音时按 Esc 取消。'
+echo 'AI 安装助手可在你授权后用 Computer Use 帮你设置这款应用的麦克风和辅助功能。'

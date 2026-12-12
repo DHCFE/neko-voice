@@ -1,7 +1,7 @@
 {
   "name": "voice-note",
-  "version": "6.4.0",
-  "description": "悬浮麦克风支持多段原声一起发。也可按住快捷键说话，松开发送。也支持面板录音、试听和逐字稿。",
+  "version": "6.5.0",
+  "description": "快捷键、桌面录音键和面板都能逐段填入草稿，最后由你点发送。也支持面板录音、试听和逐字稿。",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {

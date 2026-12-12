@@ -7,7 +7,7 @@ const fail = status => Object.assign(new Error(status), {status})
 const dir = '/tmp/neko-voice-' + process.getuid() + (process.env.NEKO_TEST === '1' ? '-test' : '')
 const socket = dir + '/voice.sock'
 
-async function exchange(request, limit) {
+async function exchange(request, limit, timeout=2000) {
   let folder, file
   try {
     folder = fs.lstatSync(dir)
@@ -21,7 +21,7 @@ async function exchange(request, limit) {
     const client = net.createConnection(socket)
     const buffers = []
     let size = 0
-    client.setTimeout(2000, () => client.destroy(fail('timeout')))
+    client.setTimeout(timeout, () => client.destroy(fail('timeout')))
     client.once('connect', () => client.write(request))
     client.on('data', data => {
       size += data.length
@@ -89,4 +89,10 @@ async function listen(id,emit) {
   }
   throw fail('invalid_audio')
 }
-module.exports={read,confirm,listen,probe,valid}
+async function panel(op,id='') {
+  if (op==='B' ? id!=='' : !['J','Z'].includes(op)||!key.test(id)) throw fail('invalid_request')
+  const result=(await exchange(op+id,32,10000)).toString('ascii')
+  if (op==='B' ? !key.test(result) : result!=='K') throw fail('draft_unavailable')
+  return result
+}
+module.exports={read,confirm,listen,probe,valid,panel}

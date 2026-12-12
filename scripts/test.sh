@@ -11,3 +11,10 @@ xcrun swiftc Sources/Interaction.swift Sources/Shortcut.swift Sources/Composer.s
 "$testdir/delivery"
 xcrun swiftc Sources/Interaction.swift Sources/FloatingMic.swift Tests/Mic/main.swift -o "$testdir/mic"
 "$testdir/mic"
+xcrun swiftc Sources/Updates.swift Tests/Update/main.swift -o "$testdir/updates"
+"$testdir/updates"
+node Tests/readme.cjs
+if grep -nE 'kVK_Return|kVK_ANSI_KeypadEnter|AXPress|sendsAutomatically|autoSubmit' Sources/*.swift || grep -n 'ui/message' voice-note/index.html; then
+  echo "A recording route may initiate a chat message." >&2
+  exit 1
+fi

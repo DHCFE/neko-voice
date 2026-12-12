@@ -27,6 +27,7 @@ final class HUD:NSView {
         }
     }
 }
+private final class PanelResult {var ok=false}
 class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
     private var permissionTimer:Timer?
     private var lastAccess:String?
@@ -69,6 +70,9 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
             let item=NSMenuItem(title:title,action:action,keyEquivalent:"")
             item.target=self;choices.addItem(item)
         }
+        let update=NSMenuItem(title:settings.updateTitle,action:#selector(UpdateMenu.check),keyEquivalent:"")
+        update.target=updates
+        choices.addItem(update)
         return choices
     }
     private func handleTap(){
@@ -123,7 +127,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
     }
     var localOnly:Issue?
     private lazy var recoveryButton:NSButton = {
-        let button=NSButton(title:"复制编号",target:self,action:#selector(copyLast))
+        let button=NSButton(title:"重新填入",target:self,action:#selector(retryDraft))
         button.frame=NSRect(x:0,y:9,width:94,height:30)
         button.bezelStyle = .rounded
         button.isHidden=true
@@ -132,7 +136,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
     }()
     func keepForManualSend(_ id:String, _ reason:Issue,visible:Bool=true) {
         missed.removeAll{!inbox.available($0.id)}
-        missed.append((id,Date(),[.partial,.submit,.unreadable].contains(reason)))
+        missed.append((id,Date(),[.partial,.unreadable].contains(reason)))
         unsent=id
         rescue.isHidden=false
         settings.hasReference=true
@@ -140,14 +144,30 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
         let message:String
         switch reason {
         case .editor: message="没找到输入框 · 未发送"
-        case .overlay: message="请收起弹窗后粘贴 · 未发送"
+        case .overlay: message="请收起弹窗后重试 · 未发送"
         case .ambiguous: message="有多个输入框 · 未发送"
         case .focus: message="输入框没有焦点 · 未发送"
-        case .submit: message="请先检查输入框 · 勿重复发送"
         case .typing: message="无法填入 · 未发送"
         default: message=reason.rawValue
         }
         display(message,recovery:true)
+    }
+    @objc private func retryDraft(){
+        guard !held,!sending,foreground() != nil,let id=unsent,inbox.available(id) else{return}
+        panel.orderOut(nil)
+        pipeline.serialize {
+            let result=Result{try self.writer.deliver(id,to:.locate(),available:self.inbox.available)}
+            DispatchQueue.main.async {
+                guard !self.held else{return}
+                switch result {
+                case .success(let message):
+                    self.missed.removeAll{$0.id==id}
+                    self.display(message)
+                case .failure(let error):
+                    self.display((error as? Issue)?.rawValue ?? "未能填入",recovery:true)
+                }
+            }
+        }
     }
     @objc func copyLast(){
         guard let id=unsent else{return}
@@ -174,14 +194,52 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
     private var sending:Bool {takes.delivering}
     private let pipeline=TakePipeline<TakeTarget<Destination>>()
     private let writer=ComposerWriter<Destination>()
+    private let updates=UpdateMenu()
+    private var upgrading=false
+    private let panelDrafts=PanelDrafts<Destination>()
     private var activation=0
     func applicationDidFinishLaunching(_ notification:Notification){
+        inbox.panelPending={ [weak self] in self?.panelDrafts.pending ?? false }
+        inbox.panel={ [weak self] op,id in
+            guard let self=self else{return "E"}
+            if op=="Z" {self.panelDrafts.release(id);return "K"}
+            guard AXIsProcessTrusted(),foreground() != nil else{return "E"}
+            if op=="B" {return (try? self.panelDrafts.open()) ?? "E"}
+            let done=DispatchSemaphore(value:0)
+            let result=PanelResult()
+            self.pipeline.serialize {
+                defer{done.signal()}
+                do{try self.panelDrafts.finish(id,writer:self.writer);result.ok=true}catch{}
+            }
+            return done.wait(timeout:.now()+9) == .success && result.ok ? "K":"E"
+        }
         do{try inbox.start()}catch{alert("无法启动本地连接。请检查原声是否已运行。");NSApp.terminate(nil);return}
         bar.button?.image=NSImage(systemSymbolName:"waveform.circle",accessibilityDescription:"原声")
         bar.button?.toolTip="原声 · "+settings.shortcut.title
         bar.menu=menu;menu.delegate=self
         menu.addItem(status);rescue.target=self;rescue.isHidden=true;menu.addItem(rescue)
         missedItem.isHidden=true;menu.addItem(missedItem)
+        menu.addItem(.separator())
+        updates.canInstall={ [weak self] in
+            guard let self=self else{return false}
+            return UpdatePolicy.allowed(recording:self.held,writing:self.sending,pending:self.inbox.hasPending || self.panelDrafts.pending)
+        }
+        updates.freeze={ [weak self] in
+            guard let self=self,self.panelDrafts.freezeIfIdle() else{return false}
+            self.upgrading=true
+            return true
+        }
+        updates.resume={ [weak self] in self?.upgrading=false;self?.panelDrafts.resume() }
+        updates.notify={ [weak self] msg in
+            guard let self=self,!self.held,!self.sending else{return}
+            self.display(msg)
+        }
+        updates.offer={ [weak self] version in
+            self?.bar.button?.title=version==nil ? "" : " ↑"
+            self?.settings.updateTitle=version.map{"更新到 "+$0+"…"} ?? "检查更新…"
+        }
+        updates.install(in:menu)
+        settings.checkUpdates={ [weak self] in self?.updates.check() }
         menu.addItem(.separator())
         visibility.target=self;menu.addItem(visibility)
         floating.mic.source=nil
@@ -332,7 +390,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
         else if !AXIsProcessTrusted(){openPrivacy("Accessibility")}
         else {display("权限已就绪 · 回到 Codex 按住 \(settings.shortcut.title)")}
     }
-    @objc func info(){alert("小猫和绿色麦克风每次都只把一段原声加入草稿。可以连录多段，最后自己点「发送」。右键打开原声设置，可随时切换。按住说话、松开结束，或轻点开始，停顿约两秒自动结束。再点一次可以提前结束。\n\n打开 Codex 对话，留空输入框。按住 \(settings.shortcut.title)，看到橙色波形再说话。输入框为空时松开即发送。已有原声草稿时只追加。录音时按 Esc 取消，每段请在 2 分钟内结束。\n\n已有文字不会被改动。右键录音键，点「找回录音」可逐段复制未填入的编号。")}
+    @objc func info(){alert("按住 \(settings.shortcut.title) 或桌面图标说话，松开填入。轻点图标也能录，再点一次或停顿约两秒结束。按 Esc 取消当前录音。\\n\\n每段都追加到已有文字后，最后由你点「发送」。每段限 2 分钟，最多暂存 10 段，请在第一段录完后 10 分钟内发送。")}
     @objc func quit(){NSApp.terminate(nil)}
     @objc func sleepNow(){activation+=1;if held{cancel("已取消")}}
     func unregister(){
@@ -378,7 +436,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
         if !live{hide=Timer.scheduledTimer(withTimeInterval:recovery ? 12 : 2.5,repeats:false){_ in self.panel.orderOut(nil)}}
     }
     func begin(_ inputMode:RecordingSource){
-        guard !held,foreground() != nil else{return}
+        guard !upgrading,!held,foreground() != nil else{return}
         guard inbox.hasRoom else{display("已有 10 段待取，请先发送或等待取件");return}
         guard ready else {
             if AVCaptureDevice.authorizationStatus(for:.audio) == .notDetermined {setup()}
@@ -398,7 +456,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
         if escapeKeys.count != maskSet.count{cancel("取消键冲突，未录音");return}
         // Snapshot the target concurrently with audio startup. No editor contents are logged.
         pipeline.prepare(serial,locate:{
-            guard DispatchQueue.main.sync(execute:{self.takes.serial==serial && self.held}) else{throw Issue.editor}
+            guard foreground() != nil else{throw Issue.target}
             return try TakeTarget<Destination>.locate()
         },failed:{ error in
             guard self.takes.serial==serial,self.held else{return}
@@ -439,7 +497,7 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
     func end(){
         guard held else{return}
         defer {checkPermissions()}
-        let serial=takes.serial,source=mode,epoch=activation
+        let serial=takes.serial,epoch=activation
         guard let wav=reset(delivering:true) else{
             pipeline.discard(serial);display("未录到清晰声音，未发送");return
         }
@@ -451,13 +509,13 @@ class Helper:NSObject,NSApplicationDelegate, NSMenuDelegate {
         }
         takes.enqueue()
         floating.mic.busy=true
-        display(source.sendsAutomatically ? "正在发送…" : "正在填入…")
+        display("正在填入…")
         pipeline.deliver(serial){ snapshot in
             let result:Result<String,Error>=Result{
                 guard let snapshot=snapshot else{throw Issue.editor}
                 let target=try snapshot.get()
                 guard DispatchQueue.main.sync(execute:{self.activation==epoch}) else{throw Issue.changed}
-                return try self.writer.deliver(id,to:target,source:source,inbox:self.inbox)
+                return try self.writer.deliver(id,to:target,available:self.inbox.available)
             }
             DispatchQueue.main.async{
                 let visible=self.takes.complete(serial)

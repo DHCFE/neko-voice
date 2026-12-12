@@ -1,7 +1,7 @@
 import AppKit
 import Carbon
 
-// Only insert into an empty editor or at the verified end of our own draft. A successful AX return
+// Only insert at the verified end of the current draft. A successful AX return
 // alone doesn't mean a web editor has actually handled the edit.
 enum Verification: Equatable {
     case empty, complete, partial, unknown
@@ -78,29 +78,21 @@ func deliverReference(_ text:String,after base:String="",read:()->String?,direct
     }
 }
 
-// A saved draft is a receipt for our own successful insert, not a pattern
-// match. Text copied from another conversation grants no append permission.
-struct VoiceDraft {
-    let ids:[String]
-    var text:String {ids.map{"请听原声 "+$0}.joined(separator:" ")}
+// The draft belongs to the user. Never persist it or rebuild it from IDs.
+// AX receives only the new suffix, even with a selection or rich text.
+enum VoiceDraft {
     struct Edit {
-        let draft:VoiceDraft
         let base:String
         let addition:String
-        let autoSubmit:Bool
+        var result:String {base+addition}
     }
-
-    static func plan(id:String,source:RecordingSource,initiallyEmpty:Bool,
-                     field:String?,previous:VoiceDraft?,available:(String)->Bool)throws->Edit {
+    static func plan(id:String,field:String?,available:(String)->Bool)throws->Edit {
         guard let field=field else{throw Issue.unreadable}
-        guard available(id) else{throw Issue.expired}
-        let next=VoiceDraft(ids:[id])
-        if field.isEmpty {
-            return Edit(draft:next,base:"",addition:next.text,
-                        autoSubmit:source.sendsAutomatically && initiallyEmpty)
-        }
-        guard let previous=previous,previous.text==field,!previous.ids.contains(id) else{throw Issue.draft}
-        guard previous.ids.allSatisfy(available) else{throw Issue.draft}
-        return Edit(draft:VoiceDraft(ids:previous.ids+[id]),base:field,addition:" "+next.text,autoSubmit:false)
+        guard id.utf8.count==32,id.utf8.allSatisfy({(48...57).contains($0) || (97...102).contains($0)}),
+              available(id) else{throw Issue.expired}
+        let ref="请听原声 "+id
+        if field.contains(id) {return Edit(base:field,addition:"")}
+        let separator=field.isEmpty || field.last?.isWhitespace==true ? "" : " "
+        return Edit(base:field,addition:separator+ref)
     }
 }

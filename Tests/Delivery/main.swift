@@ -91,8 +91,6 @@ precondition(RecordingSource.afterMouseUp(duration:0.15,dragged:false) == .butto
 precondition(RecordingSource.afterMouseUp(duration:0.6,dragged:false) == .buttonHold)
 precondition(RecordingSource.afterMouseUp(duration:0.12,dragged:true)==nil)
 precondition(RecordingSource.afterMouseUp(duration:0.6,dragged:true)==nil)
-precondition(!RecordingSource.buttonTap.sendsAutomatically && !RecordingSource.buttonHold.sendsAutomatically)
-precondition(RecordingSource.shortcut.sendsAutomatically)
 precondition(RecordingSource.buttonHold.releaseEndsRecording && !RecordingSource.buttonTap.releaseEndsRecording)
 var pause=SpeechPause()
 for _ in 0..<8 {pause.frame(0.0001)}
@@ -161,107 +159,6 @@ precondition(drained.wait(timeout:.now()+2) == .success)
 precondition(delivered==[1,2,4])
 print("PASS · concurrent recording, delayed delivery, FIFO, cancellation and stale HUD completion")
 
-let ids=(0..<10).map{String(repeating:String($0),count:32)}
-var previous:VoiceDraft?, draftField=""
-for i in 0..<10 {
-    let edit=try VoiceDraft.plan(id:ids[i],source:i==0 ? .buttonHold : (i%2==0 ? .buttonTap:.shortcut),
-                                 initiallyEmpty:i==0,field:draftField,previous:previous,available:{_ in true})
-    precondition(!edit.autoSubmit && edit.base==draftField)
-    try deliverReference(edit.addition,after:edit.base,read:{draftField},direct:{
-        if i%2==0 {draftField+=edit.addition}
-    },paste:{precondition(i%2==1);draftField+=edit.addition},wait:{})
-    precondition(draftField==edit.draft.text && edit.draft.ids==Array(ids.prefix(i+1)))
-    previous=edit.draft
-}
-for source in [RecordingSource.shortcut,.buttonTap,.buttonHold]{
-    for empty in [true,false] {
-        let edit=try VoiceDraft.plan(id:ids[1],source:source,initiallyEmpty:empty,field:"",previous:nil,available:{_ in true})
-        precondition(edit.autoSubmit==(source == .shortcut && empty))
-    }
-}
-let original=VoiceDraft(ids:[ids[0]])
-for value:String? in [nil,"draft",original.text+" "," "+original.text,original.text+" 我的补充",text+" "+text] {
-    do {_=try VoiceDraft.plan(id:ids[1],source:.shortcut,initiallyEmpty:true,field:value,previous:original,available:{_ in true});preconditionFailure()}
-    catch{precondition(error as? Issue == (value==nil ? .unreadable:.draft))}
-}
-for test in 0...2 {
-    do {
-        _=try VoiceDraft.plan(id:ids[1],source:.shortcut,initiallyEmpty:true,field:original.text,
-                              previous:test==0 ? nil:original,available:{test==0 || $0 != ids[test-1]})
-        preconditionFailure()
-    } catch{precondition(error as? Issue == (test==2 ? .expired:.draft))}
-}
-var fieldWhileEditing=original.text
-do {
-    try deliverReference(" "+text,after:original.text,read:{fieldWhileEditing},direct:{fieldWhileEditing=""},paste:{preconditionFailure()},wait:{})
-    preconditionFailure()
-} catch {precondition(error as? Issue == .draft)}
-print("PASS · 10 successive draft appends, no mixed-mode auto-send, direct/paste fallback, edits and expiration")
-
-// Exercise the production writer with the same input transitions as the
-// desktop, without accessing any real editor or sending a system event.
-final class SimulatedEditor:DeliveryEditor {
-    static var current=SimulatedEditor()
-    static func locate(diagnostic:Bool)throws->SimulatedEditor {current}
-    var value:String?=""
-    let thread:UUID
-    init(_ thread:UUID=UUID()){self.thread=thread}
-    func sameConversation(as other:SimulatedEditor)->Bool {thread==other.thread}
-    var messages=[String]()
-    var canSend=true
-    var interrupted=false
-    var duringSend:()->Void={}
-    func sameEditor(as other:SimulatedEditor)->Bool {self === other}
-    func valid()->Bool {self === Self.current}
-    func insert(_ edit:VoiceDraft.Edit)throws{
-        guard value==edit.base else{throw Issue.draft}
-        value=edit.base+edit.addition
-    }
-    func send(_ text:String)throws{
-        guard value==text else{throw Issue.submit}
-        guard canSend else{throw Issue.manual}
-        if interrupted {throw Issue.submit}
-        duringSend()
-        messages.append(text);value=""
-    }
-}
-let editor=SimulatedEditor.current, writer=ComposerWriter<SimulatedEditor>()
-let notes=Inbox(test:true)
-let refs=(0..<10).map{_ in notes.add(wave(Data(count:12000)))!}
-typealias Target=TakeTarget<SimulatedEditor>
-func writeTake(_ index:Int,_ source:RecordingSource,_ t:Target?=nil,expect:Issue?=nil){
-    do {
-        _=try writer.deliver(refs[index],to:t ?? Target.locate(),source:source,inbox:notes)
-        precondition(expect==nil)
-    }catch{precondition((error as? Issue)==expect && expect != nil)}
-}
-var next:Target?
-editor.duringSend={next=try! Target.locate()}
-writeTake(0,.shortcut)
-editor.duringSend={}
-writeTake(1,.shortcut,next)
-precondition(editor.messages==refs.prefix(2).map{"请听原声 "+$0})
-let early=try Target.locate()
-writeTake(2,.buttonHold)
-writeTake(3,.buttonTap,early)
-writeTake(4,.shortcut)
-precondition(editor.messages.count==2 && editor.value==VoiceDraft(ids:Array(refs[2...4])).text)
-editor.value="";editor.canSend=false
-writeTake(5,.shortcut)
-writeTake(6,.shortcut)
-precondition(editor.messages.count==2 && editor.value==VoiceDraft(ids:Array(refs[5...6])).text)
-editor.value="我的草稿"
-writeTake(7,.shortcut,expect:.draft)
-precondition(editor.value=="我的草稿")
-editor.value="";editor.canSend=true;editor.interrupted=true
-writeTake(7,.shortcut,expect:.submit)
-writeTake(8,.shortcut,expect:.draft)
-let abandoned=try Target.locate()
-SimulatedEditor.current=SimulatedEditor()
-writeTake(8,.shortcut,abandoned,expect:.changed)
-precondition(SimulatedEditor.current.messages.isEmpty && editor.messages.count==2)
-print("PASS · production writer on simulated composer, overlapping shortcuts, manual drafts, busy button, ambiguous send, thread switch")
-
 // Measured in Codex: the sole, empty .placeholder paragraph is a single
 // line feed both in AXValue and AXStringForRange, even when not focused.
 func readEditor(_ raw:String?,_ ranged:String?,_ count:Int?,_ shape:ComposerParagraph)->String?{
@@ -288,67 +185,70 @@ precondition(readEditor(text+"\n",text,text.utf16.count,.unknown)==nil)
 precondition(readEditor(text+"\n",text+"\n",text.utf16.count+1,.unknown)==text+"\n")
 precondition(readEditor(text+"\n\n",text+"\n\n",text.utf16.count+2,.singleText(text))==text+"\n\n")
 precondition(readEditor(text+" \n",text+" \n",text.utf16.count+2,.singleText(text))==text+" \n")
-for method in [RecordingSource.buttonTap,.buttonHold,.shortcut]{
-    let first=try VoiceDraft.plan(id:ids[0],source:method,initiallyEmpty:blank=="",
-                                  field:blank,previous:nil,available:{_ in true})
-    precondition(first.base.isEmpty && first.autoSubmit==(method == .shortcut))
-    let sent=first.draft.text
-    let confirmed=readEditor(sent+"\n",sent+"\n",sent.utf16.count+1,.singleText(sent))
-    var readback=blank
-    try deliverReference(first.addition,after:first.base,read:{readback},direct:{},paste:{readback=confirmed},wait:{})
-    precondition(readback==sent)
-    let next=try VoiceDraft.plan(id:ids[1],source:method,initiallyEmpty:false,
-                                 field:readback,previous:first.draft,available:{_ in true})
-    precondition(!next.autoSubmit && next.base==sent && next.draft.ids.count==2)
-}
-let sampleEditor=SimulatedEditor.current
-sampleEditor.value=blank
-writeTake(0,.buttonHold)
-writeTake(1,.buttonTap)
-precondition(sampleEditor.messages.isEmpty && sampleEditor.value==VoiceDraft(ids:Array(refs[0...1])).text)
-sampleEditor.value=readEditor("\n","\n",1,.unknown)
-writeTake(2,.shortcut,expect:.draft)
-precondition(sampleEditor.messages.isEmpty && sampleEditor.value=="\n")
-sampleEditor.value=blank
-writeTake(2,.shortcut)
-precondition(sampleEditor.messages==["请听原声 "+refs[2]])
-print("PASS · Codex placeholder line feed, first take, paste fallback, second take, manual/shortcut separation and preserved real whitespace")
 
-precondition(SubmitControl.accepts("排队") && SubmitControl.accepts("Queue message"))
-for name in ["停止","跳过","Stop response","Remove file demo","移除附件"] {
-    precondition(!SubmitControl.accepts(name) && SubmitControl.blocks(name))
+final class SimulatedEditor:DeliveryEditor {
+    static var current=SimulatedEditor()
+    static func locate(diagnostic:Bool)throws->SimulatedEditor {current}
+    var value:String?=""
+    var staleOnce=false
+    var pastes=0
+    var acceptsAX=true
+    func sameEditor(as other:SimulatedEditor)->Bool{self === other}
+    func valid()->Bool {self === Self.current}
+    func insert(_ edit:VoiceDraft.Edit)throws{
+        if staleOnce {staleOnce=false;value=(value ?? "")+"刚输入";throw Issue.draft}
+        try deliverReference(edit.addition,after:edit.base,read:{value},direct:{
+            if self.acceptsAX {self.value=edit.result}
+        },paste:{self.pastes+=1;self.value=edit.result},wait:{})
+    }
 }
-precondition(!SubmitControl.accepts("Resend") && !SubmitControl.accepts("发送到其他应用"))
+let editor=SimulatedEditor.current
+let writer=ComposerWriter<SimulatedEditor>()
+let notes=Inbox(test:true)
+let refs=(0..<10).map{_ in notes.add(wave(Data(count:12000)))!}
+let early=try TakeTarget<SimulatedEditor>.locate()
+func append(_ id:String,_ error:Issue?=nil) {
+    do{_=try writer.deliver(id,to:early,available:notes.available);precondition(error==nil)}
+    catch let issue as Issue{precondition(issue==error)}
+    catch{preconditionFailure()}
+}
+for base in ["","已有文字🙂","编辑过的原声 请听原声 "+String(repeating:"a",count:32),"多行\n下一行\n"," \t","👩🏽‍💻e\u{301}","a\u{00a0}",String(repeating:"文",count:2400)] {
+    editor.value=base
+    var expected=base
+    editor.pastes=0
+    for (index,id) in refs.enumerated(){
+        editor.acceptsAX=index%2==0
+        append(id)
+        expected+=(expected.isEmpty || expected.last?.isWhitespace==true ? "" : " ")+"请听原声 "+id
+        precondition(editor.value==expected)
+        append(id) // retry can't duplicate the reference
+        precondition(editor.value==expected)
+        if index==3 {expected+=" 补几个字";editor.value=expected}
+    }
+    precondition(editor.pastes==5)
+    editor.value="" // user submits outside the writer
+    append(refs[0])
+    precondition(editor.value=="请听原声 "+refs[0])
+}
+editor.value="开始";editor.staleOnce=true;append(refs[1])
+precondition(editor.value=="开始刚输入 请听原声 "+refs[1])
+editor.value=nil;append(refs[1],.unreadable)
+editor.value="保留";append(String(repeating:"f",count:32),.expired)
+precondition(editor.value=="保留")
+let bridge=PanelDrafts<SimulatedEditor>()
+let one=try bridge.open()
+precondition(bridge.pending && !bridge.freezeIfIdle())
+try bridge.finish(one,writer:writer)
+precondition(editor.value=="保留 请听原声 "+one)
+do{try bridge.finish(one,writer:writer);preconditionFailure()}catch Issue.expired{}
+bridge.release(one)
+precondition(!bridge.pending && bridge.freezeIfIdle())
+do{_=try bridge.open();preconditionFailure()}catch Issue.editor{}
+bridge.resume()
+let old=try bridge.open()
 SimulatedEditor.current=SimulatedEditor()
-let before=SimulatedEditor.current, after=SimulatedEditor(before.thread)
-before.duringSend={next=try! Target.locate(); SimulatedEditor.current=after}
-writeTake(0,.shortcut)
-writeTake(1,.shortcut,next)
-writeTake(2,.buttonTap)
-precondition(before.messages==["请听原声 "+refs[0]] && after.messages==["请听原声 "+refs[1]] && after.value==VoiceDraft(ids:[refs[2]]).text)
-writeTake(3,.buttonHold)
-writeTake(4,.buttonHold)
-precondition(after.messages.count==1 && after.value==VoiceDraft(ids:Array(refs[2...4])).text)
-after.value=""
-let stale=try Target.locate()
-SimulatedEditor.current=SimulatedEditor(after.thread)
-writeTake(5,.shortcut,stale,expect:.changed)
-let lost=SimulatedEditor.current
-lost.duringSend={SimulatedEditor.current=SimulatedEditor()}
-writeTake(6,.shortcut,expect:.submit)
-precondition(lost.messages.count==1 && SimulatedEditor.current.messages.isEmpty)
-print("PASS · queue labels, verified editor replacement, manual desktop drafts, no blind retry or stale editor reuse")
-
-let drafts=SimulatedEditor()
-SimulatedEditor.current=drafts
-for i in refs.indices {
-    writeTake(i,i.isMultiple(of:2) ? .buttonTap : .buttonHold)
-    precondition(drafts.messages.isEmpty && drafts.value==VoiceDraft(ids:Array(refs.prefix(i+1))).text)
-}
-let combined=VoiceDraft(ids:refs).text
-try drafts.send(combined) // Only this simulated user click should submit the ten takes.
-precondition(drafts.messages==[combined] && drafts.value=="")
-writeTake(0,.buttonHold)
-writeTake(1,.shortcut)
-precondition(drafts.messages==[combined] && drafts.value==VoiceDraft(ids:Array(refs.prefix(2))).text)
-print("PASS · ten desktop takes, one explicit send, then new draft protected from shortcut submission")
+append(refs[1],.changed)
+do{try bridge.finish(old,writer:writer);preconditionFailure()}catch Issue.changed{}
+precondition(SimulatedEditor.current.value=="" && editor.value=="保留 请听原声 "+one)
+print("PASS · verified draft append, 8 bases × 10 takes, edits, repeat protection, AX and paste, expired ID, editor identity")
+print("PASS · panel capability is one-shot and bound to the starting conversation, pending takes block updates")

@@ -52,6 +52,9 @@ final class Inbox {
         s.setEventHandler{ [weak self] in self?.serve() }
         s.resume();source=s
     }
+    var panel:((String,String)->String)?
+    var panelPending:()->Bool = {false}
+    var hasPending:Bool {queue.sync{!entries.isEmpty}}
     var hasRoom:Bool {queue.sync{entries.count<10}}
     func add(_ data:Data) -> String? {
         let id=key()
@@ -82,10 +85,14 @@ final class Inbox {
         func bytes(_ s:String)->Data{Data(s.utf8)}
         guard let command=field(1) else{return nil}
         switch command {
+        case "B","J","Z":
+            let id=command=="B" ? "" : field(32)
+            guard let id=id,id.allSatisfy({$0.isHexDigit}) else{return nil}
+            return bytes(panel?(command,id) ?? "E")
         case "P":
             return queue.sync {
                 let snapshot:[String:Any]=["protocol":2,"mic":health.mic,"ax":health.ax,
-                    "busy":health.busy,"pending":!entries.isEmpty,"buttonDraftOnly":true,
+                    "busy":health.busy,"pending":!entries.isEmpty || panelPending(),"buttonDraftOnly":true,"draftOnly":true,
                     "shortcut":health.shortcut, "registered":health.registered,"conflict":health.conflict,"floating":health.floating,"style":health.style]
                 return try? JSONSerialization.data(withJSONObject:snapshot)
             }

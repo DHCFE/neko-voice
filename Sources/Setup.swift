@@ -20,6 +20,8 @@ final class SetupState: ObservableObject {
     var ready: Bool { microphone == .authorized && accessibility && (!conflict || showMic) }
     var grantMic: () -> Void = {}
     var grantAX: () -> Void = {}
+    @Published var updateTitle="检查更新…"
+    var checkUpdates:()->Void={}
     var reveal: () -> Void = {}
     var finish: () -> Void = {}
     var rescue: () -> Void = {}
@@ -36,7 +38,7 @@ struct SetupView: View {
                 Image(nsImage: MicSurface.preview(state.style)).resizable().frame(width: 52,height: 52).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("在 Codex 里说话").font(.system(size: 22,weight: .semibold))
-                    Text("打开对话，留空输入框。两种方式都能用。")
+                    Text("每段追加到文字后，最后由你点发送。")
                         .font(.body).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -47,6 +49,7 @@ struct SetupView: View {
                         }
                     }.pickerStyle(.inline)
                     Divider()
+                    Button(state.updateTitle,action:state.checkUpdates)
                     Button("在访达中显示原声",action:state.reveal)
                     Divider()
                     Button("退出原声",action:state.quit)
@@ -56,7 +59,7 @@ struct SetupView: View {
             HStack(spacing:8) {
                 VStack(alignment:.leading,spacing:3) {
                     Text("按住快捷键").font(.headline)
-                    Text("松开就发送").foregroundStyle(.secondary).font(.callout)
+                    Text("松开填入草稿").foregroundStyle(.secondary).font(.callout)
                 }
                 Spacer()
                 ForEach(state.shortcut.keys,id: \.self) { key in
@@ -68,7 +71,7 @@ struct SetupView: View {
                 }
             }.padding(14)
             .background(.primary.opacity(0.045),in:RoundedRectangle(cornerRadius:12))
-            .accessibilityElement(children:.ignore).accessibilityLabel("按住"+state.shortcut.title+"说话，松开发送")
+            .accessibilityElement(children:.ignore).accessibilityLabel("按住"+state.shortcut.title+"说话，松开填入")
             .padding(.vertical,16)
             if state.shortcut != state.preferred {
                 Text("首选键已占用，当前使用 "+state.shortcut.title+"。")
@@ -92,11 +95,12 @@ struct SetupView: View {
                 state.requesting ? "等待确认" : state.microphone == .notDetermined ? "允许" : "去设置",
                 state.grantMic,disabled:state.requesting || restricted)
             Divider().padding(.vertical,13)
-            row("accessibility","辅助功能","核对输入框，填入或提交录音编号",state.accessibility,
+            row("accessibility","辅助功能","核对输入框，在末尾填入录音编号",state.accessibility,
                 "去设置",state.grantAX)
             if !state.accessibility {
                 VStack(alignment:.leading,spacing:5){
                     Text("请在系统设置中开启 Neko Voice。列表里没有它时，点加号添加此版本。")
+                    Button(state.updateTitle,action:state.checkUpdates)
                     Button("在访达中显示此版本",action:state.reveal).buttonStyle(.link).foregroundStyle(Color.accentColor)
                 }.font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true).padding(.top,14)
             }
@@ -105,7 +109,7 @@ struct SetupView: View {
                     .foregroundColor(.orange).padding(.top,12)
             }
             Divider().padding(.vertical,16)
-            Text(state.ready ? "小猫和麦克风都能连录多段，最后自己点「发送」。按 Esc 取消当前录音。" :
+            Text(state.ready ? "可连续录 10 段。请在首段录完后 10 分钟内发送。Esc 取消当前录音。" :
                     "录音暂存在本机内存。发送后，当前对话可读取原声，音频可能保留在会话历史中。")
                 .font(.callout).foregroundStyle(.secondary).lineSpacing(2).fixedSize(horizontal:false,vertical:true)
             HStack {

@@ -56,7 +56,7 @@ final class MicSurface:NSView {
     private func updateLabel(){
         needsDisplay=true
         let gesture=source == .buttonTap ? "再点一次结束" : "按住说话，轻点免手持，拖动移位"
-        let text=style.title+" · "+gesture+" · "+(source == .shortcut ? "松开发送":style.action)
+        let text=style.title+" · "+gesture+" · "+(source == .shortcut ? "松开填入":style.action)
         toolTip=text;setAccessibilityLabel(text)
     }
     static func preview(_ style:FloatingStyle)->NSImage {

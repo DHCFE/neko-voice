@@ -5,7 +5,7 @@
 
 <strong id="guide-zh">让 Codex 听见你的语气，也听见话里的情感。</strong> &nbsp; <a href="#user-content-guide-en">English</a>
 
-在 Mac 上按住说话，松开就把原声发到当前 Codex 对话。说到「四十五分钟」前的那一下停顿，也一起发过去了。
+按住说话，松开就把这一段原声放到草稿末尾。可以先写字，也可以连录几段，最后自己点发送。
 
 ## 复制这段提示词，发给 Codex 或 ChatGPT
 
@@ -15,7 +15,7 @@
 下载 Neko-Voice-macOS.zip，用同版 SHA256SUMS 校验，
 解压后按 AGENTS.md 安装并自检。
 安装后请告诉我快捷键和两种录音键的用法。
-权限由我确认，请勿代发消息。若无法操作我的 Mac，请分步指导我。
+优先用 Computer Use 为 Neko Voice 设置麦克风和辅助功能，需要确认时问我。请勿代发消息。若无法操作我的 Mac，请分步指导我。
 ```
 
 [**打开官网，一键复制**](https://dhcfe.github.io/neko-voice/?lang=zh)　·　[试玩录音机](https://dhcfe.github.io/neko-voice/?lang=zh#demo)　·　[手动下载](https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip)　·　[部署说明](AGENTS.md)　·　[参与贡献](CONTRIBUTING.md)
@@ -28,17 +28,17 @@ https://github.com/user-attachments/assets/67bdf0ac-0fab-419e-b39d-6cfab01fda39
 
 [**双语字幕版 · 46 秒**](https://dhcfe.github.io/neko-voice/?lang=zh#film) · [下载中文 MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-zh.mp4?v=6) · [下载英文 MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-en.mp4?v=6)
 
-短片展示的是旧版小猫。从 1.4.2 起，小猫和绿色麦克风都只把录音加入草稿，最后由你点发送。
+短片演示的是旧版。从 1.5 起，所有录音入口都只把原声加入草稿，最后由你点发送。
 
 <sub>AI 配乐《马林巴流行》 · Gemini TTS 合成配音 · Codex 回复为情境演示。网页试玩的声音只在当前浏览器里回放。</sub>
 
 ## 说一句，还是多录几段？
 
-打开 Codex 对话，留空输入框。首次设置可以选一种桌面录音键，右键图标随时切换。两种图标都保留快捷键，遇到冲突时请看设置里显示的组合。
+保持 Codex 本地对话在前台。输入框里可以已有文字，也可以在两段录音之间继续打字。
 
 | 入口 | 操作 | 说完以后 |
 | --- | --- | --- |
-| **Control + 空格** | 按住说话，松开结束 | 核对输入框后自动发送，Codex 正在回复时可排队 |
+| **Control + 空格** | 按住说话，松开结束 | 每段追加到草稿末尾，自己点发送 |
 | <img src="docs/media/green.png" width="40" alt=""> **绿色麦克风** | 轻点或按住 | **只填入**。可连录多段，自己点发送 |
 | <img src="docs/media/cat.png" width="40" alt=""> **小猫录音机** | 轻点或按住 | **只填入**。每段追加一个编号，最后自己点发送 |
 
@@ -51,21 +51,21 @@ https://github.com/user-attachments/assets/67bdf0ac-0fab-419e-b39d-6cfab01fda39
 
 </details>
 
-桌面录音键只在 Codex 位于前台时显示。右键可打开设置或隐藏，重新打开 Neko Voice 可恢复显示。轻点模式通过本机音量估算停顿，不进行语音识别，嘈杂环境或长停顿时建议按住说话。轻点后约 10 秒没有检测到持续的声音会取消。输入框里显示的是原声引用，**不会自动填入转写文本**。想试听或要逐字稿时，可以说「打开原声听写」。轻点橙色录音键，停止后可拖动波形定位、试听，发送前可打开「逐字稿」。按住录音键说话会在松开时发送，上滑松开可取消。
+右键桌面图标可切换外观、检查更新或打开设置。轻点模式会根据音量判断停顿，嘈杂环境建议按住。输入框里显示的是原声编号。想试听或要逐字稿时，可以说「打开原声听写」。面板里按住松开或点「停止」即可填入。想先听一遍，录音时点「试听」，确认后点「填入」。勾选逐字稿后，发送并由 Codex 取回录音后可收到文字。
 
-macOS 助手 1.4.2 · Codex 插件 6.4.0 · MIT
+macOS 助手 1.5.0 · Codex 插件 6.5.0 · MIT
 
 ## 连续录几段
 
 - **想一起发**，按住小猫或绿色麦克风说第一段，松开后可以立刻再按住说第二段。也可以每段都用轻点模式。等输入框里的编号齐了，再加文字或点发送。插件按消息中不同编号出现的顺序取回各段，遇到失效的编号仍会继续处理后面几段。
-- **想逐条发**，按住 Control + 空格，说完松开，接着按下一次即可。新录音可以在上一段提交完成前开始，写入会依次进行。助手会先确认「发送」或「排队」可用。无法确认时请检查草稿，不会反复尝试提交。快捷键接在已有原声草稿后也要手动发送。Esc 仅取消正在录的这一段。
-- **已有手写文字**，助手保留原稿。点击「复制编号」后自行粘贴，或右键录音键选「找回录音」，按时间逐条找回仍有效的编号。若出现「请核对是否已发送」，先看对话和输入框，避免重复发送。
+- **想逐条发**，每段录完后自己点一次发送，再按快捷键或图标录下一段。Esc 只取消正在录的这一段。
+- **已经写过字**，录音编号会自动追加到末尾。就算光标在中间、选中了部分文字或两段之间改过草稿，也会保留原文。
 - **最多同时暂存 10 段**，每段各有 10 分钟有效期。录完尽快发送。满额时会提示先处理已有录音，不会挤掉第一段。不要在录制或发送中切换对话。
 
 ## 第一次使用
 
 1. 在 Mac 打开支持本地插件的 Codex 桌面应用，解压项目，双击 **install.command**。保留解压出来的完整目录结构。终端里也可以在项目根目录执行 `bash install.command`。
-2. 先选绿色麦克风或小猫录音机。在「原声」窗口点 **允许**，授权麦克风。点 **去设置**，在辅助功能里启用 **Neko Voice**。窗口会自动更新状态。系统要求 Touch ID 或密码时由本人确认。无需开启屏幕录制或输入监控。
+2. 选小猫或绿色麦克风。AI 安装时优先用 Computer Use，经你确认后只为 Neko Voice 设置麦克风和辅助功能。没有这项工具时，自己点「允许麦克风」和「去设置辅助功能」。Touch ID 或系统密码由你本人验证。无需屏幕录制和输入监控。
 3. 点 **前往 Codex**，开一个空白新对话。按住小猫或绿色麦克风，看到波形后说一句「请告诉我刚才说的数字，三五七」，松开鼠标，检查输入框里的编号后手动发送。看回复是否听对。请在这个测试里避免使用私人信息。
 
 如果你已用上方提示词安装，直接打开新对话试录即可。无需额外 API Key 或第三方转写服务。
@@ -97,8 +97,8 @@ macOS 助手 1.4.2 · Codex 插件 6.4.0 · MIT
 | 辅助功能列表没有原声 | 在原声窗口点「在访达中显示此版本」，用系统设置里的加号添加当前程序。如果升级后开关已开、自检仍显示「待允许」，核实路径后在「隐私与安全性 → 辅助功能」中选中旧 Neko Voice，点「−」，再用「＋」添加 `~/Applications/Neko Voice.app`。仅移除本应用的旧条目。 |
 | 权限已允许但旧对话报过期 | 先保持助手运行。新版技能支持在旧工具不可用时通过内置接收器补读。若旧对话未加载技能，打开新对话，尽快把还未取走的原编号复制过去。确认读取过的编号不能重放。 |
 | 没出现波形 | 确保 Codex 在最前面、助手已启动，检查是否有快捷键冲突。 |
-| 看到「仅暂存」或「未发送」 | 助手没有找到唯一的对话输入框。说完松开空格，点底部浮条的「复制编号」，收起菜单或弹窗，核对目标对话后粘贴发送。浮条显示 12 秒，之后可在原声设置里复制尚未取走的编号。 |
-| 无法填入或自动发送 | 先检查输入框。已有编号时核对目标对话，必要时手动发送一次。空白时从设置或菜单选择「复制待取的录音编号」，手动粘贴。请勿重复发送。 |
+| 找不到输入框 | 回到刚才的对话，收起弹窗或菜单，点浮条上的「重新填入」。提交前请核对草稿。 |
+| 草稿中仍少了一段 | 右键图标查看「找回录音」。确认缺少编号且重试未成功时，仍可手动找回。 |
 | 仍在用旧版插件 | 先开新对话，仍缺少新版工具时再重启 Codex。重启 Codex 和退出原声助手是不同操作。退出助手会清空它的内存。 |
 
 ## 录音去了哪里
@@ -107,8 +107,8 @@ macOS 助手 1.4.2 · Codex 插件 6.4.0 · MIT
 - 聊天输入框显示「请听原声」和随机编号。编号是临时取件凭据，请勿分享。插件用当前用户的 Unix socket 取回录音。目录权限 0700，socket 权限 0600，仅接受同一用户。**本机连接是正常传输路径**，无需在浏览器里打开页面。
 - 插件按最多 4 秒一块接收 WAV，短录音可以一起取回。每批最多 8 块，逐块保持原始采样和消息顺序。收到完整一批后，才对其中已结束的录音逐条核对回执并清除。长录音可以跨批接收。若整批输出被截断，接收端从该批起点改为单块读取。中断时未确认的录音可用原编号重试，直到过期或助手退出。确认表示音频已交给工具，不保证模型已听懂。旧版 6.0 客户端仍按一次性整段读取。面板录音暂存在插件进程内，进程退出即丢失。
 - **发送原声会把音频交给 Codex 使用的模型服务。** 音频、编号、转写和回复可能保留在会话历史中。助手缓存清除不会删除会话历史。只录有权分享的声音。
-- 辅助功能是系统级权限。助手用它定位前台 Codex 输入框、核对草稿和提交控件。自动发送时只向验证过的前台 Codex 输入框投递一次回车键。直接写入无效且输入框仍为空或仍与助手上次填入的原声草稿完全相同时，助手临时粘贴编号并尝试恢复原剪贴板，不覆盖中途新复制的内容。剪贴板管理器可能记录编号。手动选择「复制待取的录音编号」会替换剪贴板。
-- 输入框查找会检查多个辅助功能标签。无标签时还会核对编辑器附近的听写、模型等控件。底部位置仅用来查找候选控件，程序不会按坐标点击。原生助手无法取得稳定的对话 ID，会核对窗口、标题、输入框和可用的选中标记。已有草稿、目标不确定或内容不匹配时停止自动发送。只有同一个输入框内未经编辑、仍有效的原声草稿才允许在末尾追加。仍有界面复用或识别不全的风险。使用快捷键单独发送时请先留空输入框，录音到提交期间不要切换聊天、添加附件或改变焦点。只有收到针对原声内容的回答才能确认整条链路。
+- 辅助功能是系统级权限。助手只在 Codex 前台定位输入框、核对并追加录音编号。直接写入失败时可能临时粘贴编号。期间若有新复制的内容，助手不会用旧剪贴板覆盖它。
+- 请保持同一个对话和窗口在前台，直到录音编号出现。助手会核对窗口、标题、输入框和可用的选中标记。无法取得稳定的对话 ID，遇到目标变化或不明确时停止填入。发送前请核对草稿。
 
 ### 快捷键和插件分别做什么
 
@@ -116,7 +116,9 @@ macOS 助手 1.4.2 · Codex 插件 6.4.0 · MIT
 
 ## 升级和开发
 
-相同源码且签名验证通过时会复用现有助手。升级助手前先处理待取的录音，在原声窗口右上角的菜单或菜单栏中退出，再执行安装。首次安装不需要开发者证书。默认使用本机临时签名，改动原生程序后可能需重新授权。使用证书签名的版本需要本人同意后在本机通过 `NEKO_SIGN_IDENTITY` 指定相同身份。安装器拒绝将证书签名静默替换为临时签名。不要把证书、密钥、个人路径或录音放入分发包。
+右键桌面图标或点菜单栏中的 **检查更新**。默认每天从 GitHub 检查一次公开版本信息，可在菜单栏关闭。检查时只请求版本信息，不附带录音、编号或草稿。点 **下载并安装** 后才下载。助手会核验更新包的 Ed25519 签名和版本，录音、填入或仍有原声待取时暂停升级。本机编译完成后重新打开，保留原有设置。失败时可查看 `~/Library/Logs/Neko Voice/update.log`。
+
+1.5 之前的用户需先处理暂存录音，退出旧助手，运行一次新版安装脚本。无需卸载。临时签名可能要求重新授权。使用证书签名时必须沿用原身份。更新包签名用于核验源码来源，与苹果公证相互独立。
 
 ```sh
 bash scripts/test.sh            # 隔离的合成音频、插件和输入框测试
@@ -127,7 +129,7 @@ bash check.command
 
 测试会用四条共 18.15 秒的合成录音对比新旧接收方式，报告工具调用次数和本机通信耗时。测试不包含模型理解音频和生成回复的时间。
 
-测试覆盖批量传输截断后的重试、空段落中的占位换行、用户输入的实际换行、录音与提交交叠、连录 10 段、混用快捷键和悬浮按钮、切换目标、保留文字、同条消息内多编号的接收顺序、独立接收器，以及 16 秒、约 29 秒、120 秒和跨段一个采样的 WAV，逐样本比对、插件重启、中断重试、错误回执、重复取件、旧版兼容、面板逐字稿以及输入框、剪贴板、手势和停顿判断模拟。不会读取真实对话或麦克风。插件升级后请用新对话验证。部署细节见 [AGENTS.md](AGENTS.md)。
+测试覆盖音频截断、录音中编辑文字、连续追加十段、选区保护、剪贴板恢复、窗口切换、更新包签名及暂存录音保护。测试不使用你的麦克风，也不会发送聊天消息。
 
 ## 卸载
 
@@ -144,7 +146,7 @@ Neko Voice 是独立开源项目，与 OpenAI 无隶属关系。源代码采用 
 
 <strong id="guide-en">Let Codex hear your tone and the feeling behind it.</strong> &nbsp; <a href="#user-content-guide-zh">简体中文</a>
 
-Hold to talk on your Mac, then release to send your voice to the current Codex chat. Even the pause before “forty-five minutes” comes through.
+Hold to talk on your Mac. Release to add one recording to the end of your draft. Click Send when you’re ready.
 
 ## Copy this prompt and send it to Codex or ChatGPT
 
@@ -155,7 +157,7 @@ https://github.com/DHCFE/neko-voice/releases/latest
 and verify it against SHA256SUMS.
 Unzip it and follow AGENTS.md for setup and checks.
 Show me the shortcut and both recording buttons.
-I’ll grant permissions. Don’t send messages.
+Prefer Computer Use for Neko Voice microphone and Accessibility setup. Ask for any required confirmation. Never send messages for me.
 If you can’t run commands on my Mac, guide me step by step.
 ```
 
@@ -169,17 +171,17 @@ https://github.com/user-attachments/assets/08ad0fd8-abc5-4300-a2bf-5006853ebce6
 
 [**Watch with captions · 46s**](https://dhcfe.github.io/neko-voice/?lang=en#film) · [Download English MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-en.mp4?v=6) · [Download Chinese MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-zh.mp4?v=6)
 
-The film shows the earlier cat recorder. From 1.4.2, both desktop icons leave your recordings in a draft until you click Send.
+The film shows an earlier version. In 1.5, every recording goes into a draft. Only you click Send.
 
 <sub>AI soundtrack “Mallet Pop” · Gemini TTS voices · Scripted Codex responses. The web demo plays back locally in your browser.</sub>
 
 ## Start talking
 
-Keep a local Codex chat in front with an empty composer. Pick a desktop button during setup, or right-click it later to switch. Both keep the keyboard shortcut.
+Keep the local Codex conversation in front. You can write something first, record a few takes, and keep typing.
 
 | Control | How to use it | When you finish |
 | --- | --- | --- |
-| **Control + Space** | Hold to talk, release to finish | Submits once to the verified chat. A busy chat may queue your message. |
+| **Control + Space** | Hold to talk, release to finish | Appends one reference to your draft. Click Send yourself. |
 | <img src="docs/media/green.png" width="40" alt=""> **Green mic** | Tap or hold | Adds the reference to your draft. Record another take or send it yourself. |
 | <img src="docs/media/cat.png" width="40" alt=""> **Cat recorder** | Tap or hold | Adds one reference per take. Click Send yourself when you’re done. |
 
@@ -194,21 +196,21 @@ Hold and release, or tap once to start and tap again to stop. In tap mode, about
 
 The desktop button appears only when Codex is in front. Right-click it to open settings or hide it. Reopen Neko Voice to bring it back. Tap mode estimates pauses from sound levels on your Mac. It cancels after about ten seconds if it detects no sustained sound. Hold the button if your surroundings are noisy or you like to pause while you speak.
 
-**The message box shows a reference to your audio.** For playback or a transcript, ask Codex to open Voice Note. Tap the orange record key, then stop and drag the waveform to listen back. Turn on the transcript switch before sending. Holding the record key sends on release. Slide up to cancel.
+**The message box shows a reference to the recording.** For playback or a transcript, open Voice Note. Stop adds the take to the draft. For review, choose Preview before stopping, then Add. The transcript arrives after you send. Holding and releasing also appends. Slide up to cancel.
 
-Mac helper 1.4.2 · Codex plugin 6.4.0 · MIT
+Mac helper 1.5.0 · Codex plugin 6.5.0 · MIT
 
 ## Record several takes
 
 - **Send them together.** Hold either desktop icon, say the first part and release. You can immediately start the next take. Tapping works too. Once all the references appear, add any text and send the message yourself. The plugin retrieves distinct takes in message order and skips expired ones.
-- **Send them separately.** With an empty message box, hold Control + Space for each take and release to send. Start the next recording while the previous one is being submitted. The helper writes them in order after checking for Send or Queue. If it cannot verify the control, check the draft. A shortcut used after an existing voice draft keeps the combined draft manual. Esc cancels only the take in progress.
-- **Already typed something?** Your text stays in place. Use Copy reference to paste the recording yourself, or right-click the desktop button to recover pending takes in order. If you see a request to check whether a message went through, look at both the chat and the message box before trying again.
+- **Send them separately.** Click Send after each take. Hold Control + Space for the next one or use either desktop icon. Esc cancels only the active take.
+- **Already typed something?** A new reference goes at the end, even if you selected some text or edited the draft between recordings.
 - **Up to ten takes can wait at once.** Each expires after ten minutes. At capacity, the helper asks you to deal with the pending takes and keeps the oldest one. Stay in the same chat until submission finishes.
 
 ## First use
 
 1. Open the Codex desktop app. If you are installing manually, review the downloaded source, extract it with hidden files intact and double-click **install.command**. You can also run `bash install.command` from the project folder.
-2. Choose the green mic or the cat. In Neko Voice, allow microphone access and open System Settings to enable Accessibility for **Neko Voice**. The window updates automatically. Handle any Touch ID or password prompt yourself. Screen Recording and Input Monitoring are unnecessary.
+2. Choose a cat or mic. With your approval, an AI installer should try Computer Use first to enable the microphone and Accessibility for Neko Voice. If unavailable, use Allow and Open Settings in the setup window. Complete any Touch ID or password prompts yourself. No Screen Recording or Input Monitoring access is needed.
 3. Open a new, empty local Codex chat. To review before sending, choose either desktop icon and hold it until you see a waveform. Say “What three numbers did I say? Three, five, seven.” Release, check the reference and click Send. See whether Codex heard the numbers. Use a phrase without private details.
 
 If you used the setup prompt above, go straight to the test in a new chat. No additional API key or third-party transcription service is required.
@@ -240,8 +242,8 @@ If an empty message box triggers a draft warning, keep Codex in front and run `b
 | Neko Voice is missing from Accessibility | Use Show in Finder in the setup window, then add that copy with **+** in System Settings. If the switch is on after an upgrade but checks still fail, verify the path. Under Privacy & Security → Accessibility, remove only the outdated Neko Voice entry and add `~/Applications/Neko Voice.app` again. |
 | An old chat says the reference expired | Keep the helper open. The updated skill can try the built-in receiver when older tools are unavailable. If the skill is missing, copy the pending reference into a fresh chat before it expires. Acknowledged takes cannot be replayed. |
 | No waveform | Bring Codex to the front, check that the helper is running and look for shortcut conflicts. |
-| The recording is pending or unsent | The helper could not verify a single target. Release Space, copy the reference from the floating notice, close any menus or dialogs, confirm the chat and paste. The notice lasts 12 seconds. Pending references are also available in settings. |
-| Insertion or automatic sending failed | Check the message box first. If the reference is already there, verify the chat and send once if needed. If it is empty, copy the pending reference from the menu or settings and paste it. Avoid duplicate messages. |
+| The helper couldn’t verify the target | Keep the original conversation in front, dismiss popovers and click Retry insertion. Verify the field before clicking Send. |
+| A take is missing | Right-click the icon for recovery. Use the clipboard fallback only if the take is missing and Retry did not work. |
 | The old plugin is still active | Try a new chat first. Restart Codex only if the new tools are still missing. Quitting the helper separately clears its in-memory recordings. |
 
 ## Where your audio goes
@@ -250,8 +252,8 @@ If an empty message box triggers a draft warning, keep Codex in front and run `b
 - The message box shows a short request to listen followed by a random identifier. Treat this reference as a temporary access key and keep it private. The plugin retrieves the audio over a local Unix socket restricted to the same user. The directory mode is 0700 and the socket mode is 0600. No browser window is needed.
 - The plugin receives chunks of up to four seconds, up to eight chunks per batch, preserving the original samples and message order. It can fetch multiple short takes together or span batches for longer takes. After receiving a complete batch, it acknowledges each finished recording individually so the helper can clear it. If a batch is truncated, the receiver retries one chunk at a time from the start of that batch. You can retry an unacknowledged take with the original reference until it expires or the helper quits. Acknowledgement confirms delivery to the tool. Only the reply can tell you whether the model understood. Legacy 6.0 clients retrieve a full recording once. The optional panel holds its recordings in the plugin process until it exits.
 - **Sending the reference gives the model service used by Codex access to your audio.** Audio, references, transcripts and replies may remain in chat history after the helper clears its cache. Only record voices you have permission to share.
-- Accessibility is a system-wide permission. The helper uses it to locate the active Codex editor and check the draft and submission control. For automatic submission, it sends one Return event to the verified foreground editor. If direct insertion fails and the field is still empty or matches the last voice draft exactly, the helper may briefly paste the reference. It tries to restore the clipboard while preserving anything you copied in the meantime. Clipboard managers may save references. Manually copying a pending reference replaces the clipboard.
-- The helper checks several Accessibility labels. If labels are missing, it checks nearby dictation or model controls. Position helps locate candidates, and the helper never clicks by coordinates. It cannot obtain a stable chat ID. It checks the window, title, editor and available selection indicators. An uncertain target, unrelated draft or unexpected content stops automatic submission. Only an unedited, unexpired voice draft in the same field can be extended. Interface reuse or incomplete detection can still cause errors. Start with an empty message box for separate shortcut messages. Keep the same chat and focus, and avoid adding attachments until submission finishes.
+- Accessibility is a system-wide permission. Neko Voice locates the Codex composer and appends a reference. A temporary paste may be used if the editor ignores direct insertion. Clipboard restoration is skipped if you copied something else in the meantime.
+- Keep the same window and conversation visible until the take appears. The helper checks the window, title, editor and available selection markers. There is no stable thread ID. If the target changes or is ambiguous, it stops. Always check the draft before sending.
 
 ### How the shortcut and plugin work together
 
@@ -259,7 +261,9 @@ The Mac helper handles the keys, recording, temporary storage and message entry.
 
 ## Updates and development
 
-The installer reuses an existing helper when its source is unchanged and the signature verifies. Before upgrading, finish pending takes and quit the helper from the top-right menu in its window or the menu bar. A first install uses local ad hoc signing and requires no developer certificate. Changes to the native app may require fresh authorization. For certificate-signed builds, specify the same identity locally with `NEKO_SIGN_IDENTITY` and the owner's consent. The installer refuses to silently replace a certificate signature with an ad hoc one. Keep certificates, keys, personal paths and recordings out of distributions.
+Right-click the desktop button or use **Check for Updates** in the menu bar. The helper checks public GitHub release metadata once a day by default. Turn it off in the menu bar. GitHub receives a network request, never audio, references or draft text. Only **Download and Install** downloads a package. The helper checks the Ed25519 signature, version and pending recordings before installation. It preserves preferences and reopens after the local build. If an update fails, see `~/Library/Logs/Neko Voice/update.log`.
+
+For versions before 1.5, finish pending takes, quit Neko Voice and run the new installer once. No uninstall needed. Local ad hoc signing can require fresh permissions. Certificate builds must keep their original signing identity. The release signature authenticates the source archive and is separate from Apple notarization.
 
 ```sh
 bash scripts/test.sh            # Isolated audio, plugin and editor tests
@@ -270,7 +274,7 @@ bash check.command
 
 The benchmark compares the two receivers on four synthetic takes totaling 18.15 seconds. It reports tool calls and local communication time, excluding model processing and response generation.
 
-Tests cover truncated batches, placeholder and typed line breaks, overlapping recording and submission, ten consecutive takes, mixed input methods, target changes, draft preservation, ordered references and the standalone receiver. They compare WAV data sample by sample at 16 seconds, about 29 seconds, 120 seconds and one sample beyond a chunk boundary. Other checks cover plugin restart, interrupted transfers, invalid acknowledgements, duplicate retrieval, older clients, panel transcription, editor and clipboard behavior, gestures and pause detection. Tests leave live conversations and the microphone untouched. Check plugin upgrades in a fresh chat. See [deployment notes](AGENTS.md).
+Tests cover truncated audio, draft editing during a take, ten successive inserts, selection safety, clipboard restoration, stale windows, update signatures and pending recordings. They do not use your microphone or send chat messages.
 
 ## Uninstall
 

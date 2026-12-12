@@ -9,7 +9,6 @@ enum FloatingStyle:String, CaseIterable {
 enum RecordingSource {
     case shortcut, buttonHold, buttonTap
     // Icon choice is cosmetic. No desktop gesture may submit a message.
-    var sendsAutomatically:Bool { self == .shortcut }
     var releaseEndsRecording:Bool { self == .buttonHold }
 
     static func afterMouseUp(duration:TimeInterval, dragged:Bool)->RecordingSource? {
@@ -74,7 +73,7 @@ struct TakeSequence {
 
 // Locate on key-down. A very short take can end before that lookup finishes.
 // The second serial queue preserves release order without delaying the next
-// key-down lookup behind pasteboard waits or send verification.
+// key-down lookup behind pasteboard waits.
 final class TakePipeline<Target> {
     typealias Snapshot=Result<Target,Error>
     private let lookup=DispatchQueue(label:"local.neko.locate")
@@ -88,6 +87,7 @@ final class TakePipeline<Target> {
             if case .failure(let error)=result {DispatchQueue.main.async{failed(error)}}
         }
     }
+    func serialize(_ job:@escaping ()->Void){lookup.async{self.writer.async {job()}}}
     func discard(_ number:Int){
         lookup.async {if self.prepared?.0==number{self.prepared=nil}}
     }

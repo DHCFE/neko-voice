@@ -34,7 +34,7 @@ async function check() {
   try{
     const hello=await request('initialize',{protocolVersion:'2025-11-25',capabilities:{}})
     const {tools}=await request('tools/list')
-    if(hello.serverInfo.version!==version||!['receive_voice_note','acknowledge_voice_note','open_voice_note','receive_voice_batch','acknowledge_voice_batch'].every(n=>tools.some(t=>t.name===n)))
+    if(hello.serverInfo.version!==version||!['receive_voice_note','acknowledge_voice_note','open_voice_note','prepare_voice_draft','append_voice_draft','cancel_voice_draft','receive_voice_batch','acknowledge_voice_batch'].every(n=>tools.some(t=>t.name===n)))
       throw Error('插件版本不匹配，请重新安装。')
     const uri=tools.find(t=>t.name==='open_voice_note')?._meta?.ui?.resourceUri
     const panel=(await request('resources/read',{uri})).contents?.[0]
@@ -57,6 +57,8 @@ async function check() {
     console.log('✓ 本机通道已连通，未使用麦克风或读取录音')
     console.log('  麦克风 '+(health.mic?'已允许':'待允许')+'    辅助功能 '+(health.ax?'已允许':'待允许'))
     if(health.floating)console.log((health.style==='cat'?'  小猫录音机':'  绿色麦克风')+(health.style==='cat'&&!health.buttonDraftOnly?' · 旧版，录完自动发送':' · 只填入草稿，手动发送'))
+    if(!health.draftOnly)throw Error('正在运行旧版助手，快捷键仍可能自动发送。请先更新并重新打开 Neko Voice。')
+    console.log('  '+health.shortcut+' · 松开追加到草稿，最后由你点发送')
     if(!health.mic||!health.ax) {
       console.log('请在原声窗口完成两项授权。双击“原声”或在 Codex 按快捷键也能继续。')
       if(!health.ax)console.log('若辅助功能开关已开但自检仍未通过，请确认是当前版本。升级后可在系统设置中移除旧的 Neko Voice，再用「＋」添加 ~/Applications/Neko Voice.app。')

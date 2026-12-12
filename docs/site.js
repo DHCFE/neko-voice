@@ -172,7 +172,7 @@ const pageMeta = [
   ['meta[name="description"]','Let Codex hear your tone and the feeling behind it. Send original audio to your Codex chat on Mac. Copy one prompt to get started.'],
   ['meta[property="og:image"]','https://dhcfe.github.io/neko-voice/cover-en.png?v=6'],
   ['meta[property="og:title"]','Neko Voice · Let Codex hear your tone and the feeling behind it.'],
-  ['meta[property="og:description"]','Hold to speak. Release to send your original audio to Codex on Mac.']
+  ['meta[property="og:description"]','Hold to speak. Release to add a take. Click Send when ready.']
 ].map(([selector,value])=>[$(selector),$(selector).content,value])
 const originalTitle = document.title
 function initialLanguage() {

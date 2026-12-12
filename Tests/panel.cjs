@@ -50,16 +50,17 @@ async function test(browser, server) {
   let tail=Promise.resolve()
   await page.exposeFunction('dispatchPanel',({method,params})=>{
     tail=tail.then(async()=>{
-      if(method==='ui/message'){
-        if(failedMessage)return null
-        const text=params.content[0].text
-        assert.match(text,/^请听原声 [0-9a-f]{32}$/)
-        assert(uploads.has(text.slice(-32)))
-        messages.push(text.slice(-32))
-        return {}
-      }
-      assert.equal(method,'tools/call')
+      assert.equal(method,'tools/call','A recording must never initiate a chat message')
       const {name,arguments:a}=params
+      if(name==='prepare_voice_draft')return {content:[{type:'text',text:JSON.stringify({id:require('node:crypto').randomBytes(16).toString('hex')})}]}
+      if(name==='cancel_voice_draft')return call(name,a)
+      if(name==='append_voice_draft'){
+        assert(uploads.has(a.id))
+        if(failedMessage)return null
+        assert(!messages.includes(a.id))
+        messages.push(a.id)
+        return {content:[{type:'text',text:JSON.stringify({status:'inserted'})}]}
+      }
       if(name==='submit_voice_note'){
         if(failedUpload)return null
         if(a.offset===0) uploads.add(a.id)
@@ -143,7 +144,7 @@ async function test(browser, server) {
   assert.equal(await frame.evaluate(()=>document.querySelector('audio').volume),0)
   await click('mute')
   await click('trans')
-  assert.match(await el('#hint').innerText(),/松开发送/)
+  assert.match(await el('#hint').innerText(),/松开填入/)
   await frame.evaluate(()=>window.denied=true)
   await click('start');await state('error')
   await snapshot('permission')
@@ -162,7 +163,7 @@ async function test(browser, server) {
   await frame.waitForFunction(()=>document.querySelector('output').value==='00:02')
   await snapshot('record-425')
   await frame.waitForFunction(()=>document.querySelector('output').value==='00:07',{},{timeout:8500})
-  await click('stop');await state('review')
+  await click('preview');await state('review')
   for(const size of [[687,831],[425,831],[320,750],[820,452],[425,831]]){
     await layout(size)
     await snapshot('review-'+size[0])
@@ -231,12 +232,14 @@ async function test(browser, server) {
   await page.waitForTimeout(670)
   await page.keyboard.up('Space');await state('idle')
   assert.equal(messages.length,3)
+  await click('start');await state('record');await page.waitForTimeout(360);await click('stop');await state('idle')
+  assert.equal(messages.length,4)
   failedMessage=true
-  await click('start');await state('record');await page.waitForTimeout(360);await click('send')
+  await click('start');await state('record');await page.waitForTimeout(360);await click('stop')
   await el('#copyId').waitFor()
   await click('copyId')
   assert.match(await frame.evaluate(()=>window.copied),/^请听原声 [0-9a-f]{32}$/)
-  assert.equal(messages.length,3)
+  assert.equal(messages.length,4)
   await snapshot('manual')
   await page.evaluate(()=>document.querySelector('iframe').contentWindow.postMessage({
     jsonrpc:'2.0',method:'ui/notifications/host-context-changed',params:{containerDimensions:{maxHeight:620}}
@@ -245,7 +248,7 @@ async function test(browser, server) {
   await page.waitForTimeout(250)
   assert.deepEqual(await page.evaluate(()=>heights),[620])
   assert.deepEqual(errors,[])
-  console.log('PASS · hold and cancel, hold and send, Space, fallback copy, bounded height negotiation, no script errors')
+  console.log('PASS · hold and cancel, hold to append, tap to append, Space, fallback copy, bounded height negotiation, no script errors')
 }
 ;(async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--mute-audio']})

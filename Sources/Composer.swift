@@ -91,7 +91,7 @@ enum ComposerMatcher {
         func has(_ tokens:[String])->Bool{controls.contains {name in tokens.contains(where:name.contains)}}
         let mic=has(["dictate","dictation","voice mode","start voice","听写","语音输入","语音模式","麦克风","语音对话"])
         let tools=has(["add files","attach","add photos","添加文件","上传文件","添加照片","附件","完全访问","full access","模型","model","gpt-","选择权限","permission"])
-        let send=has(["send message","send prompt","stop generating","stop response","发送消息","发送提示","停止生成","停止回复"])
+        let send=controls.contains(where:{["发送","排队","send","queue"].contains($0)}) || has(["send message","send prompt","stop generating","stop response","发送消息","发送提示","停止生成","停止回复"])
         return (mic && (tools || editor || hint.contains("codex"))) || (tools && send && editor)
     }
     static func pick(count:Int,overlay:Bool) throws {
@@ -159,17 +159,15 @@ enum Issue:String,Error {
     case overlay="请先收起菜单或弹窗"
     case ambiguous="找到多个输入框"
     case focus="输入框未获得焦点"
-    case draft="已有草稿，未改动"
+    case draft="输入框正在变化"
     case expired="录音已失效，未发送"
-    case manual="已填入，请手动发送"
     case changed="窗口或对话已变，未发送"
-    case typing="输入框未接收文字，可从菜单栏复制录音编号"
+    case typing="未能填入，请重试"
     case partial="输入内容不匹配，未发送"
     case unreadable="无法核对输入框，未发送"
     case pasteboard="剪贴板正忙，未发送"
-    case submit="请检查输入框，必要时手动发送"
     var allowsLocalCapture:Bool { [.editor,.ambiguous,.overlay,.unreadable].contains(self) }
-    var allowsRecovery:Bool { allowsLocalCapture || [.focus,.typing,.partial,.submit,.pasteboard,.draft].contains(self) }
+    var allowsRecovery:Bool { allowsLocalCapture || [.focus,.typing,.partial,.pasteboard,.draft].contains(self) }
 }
 // Some Codex builds expose only the window frame until an assistive client
 // asks the app to publish its web contents. This never changes TCC or focus.
@@ -219,7 +217,7 @@ struct Destination {
         let raw=attr(field,"AXValue") as? String
         let count=attr(field,"AXNumberOfCharacters") as? Int
         var content:String?
-        if let n=count,n>0,n<=512 {
+        if let n=count,n>0,n<=65536 {
             var range=CFRange(location:0,length:n)
             var out:CFTypeRef?
             if let param=AXValueCreate(.cfRange,&range),
@@ -314,12 +312,6 @@ struct Destination {
     func sameEditor(as other:Destination)->Bool {
         sameWindow(as:other) && CFEqual(field,other.field)
     }
-    func sameConversation(as other:Destination)->Bool {
-        if sameEditor(as:other) {return true}
-        let name=title.trimmingCharacters(in:.whitespacesAndNewlines).lowercased()
-        return sameWindow(as:other) && (marker != nil ||
-            !["","codex","chatgpt","new chat","new thread","新聊天","新对话"].contains(name))
-    }
     private func sameWindow(as other:Destination)->Bool {
         guard pid==other.pid,title==other.title,CFEqual(win,other.win) else{return false}
         switch (marker,other.marker) {
@@ -329,12 +321,20 @@ struct Destination {
         }
     }
     // Never replace selected text. Only append if AX confirms a collapsed
-    // insertion point exactly at the end of the previously verified draft.
+    // insertion point exactly at the end of the current draft.
     private func atEnd(_ base:String)->Bool {
-        if base.isEmpty {return true}
+        if base.isEmpty {return value==""}
         guard let r=attr(field,"AXSelectedTextRange"),CFGetTypeID(r)==AXValueGetTypeID() else{return false}
         var range=CFRange()
         return AXValueGetValue(r as! AXValue,.cfRange,&range) && range.length==0 && range.location==base.utf16.count
+    }
+    private func command(_ key:CGKeyCode)throws{
+        guard valid(),focused() else{throw Issue.changed}
+        guard let src=CGEventSource(stateID:.privateState),
+              let down=CGEvent(keyboardEventSource:src,virtualKey:key,keyDown:true),
+              let up=CGEvent(keyboardEventSource:src,virtualKey:key,keyDown:false) else{throw Issue.typing}
+        down.flags=[.maskCommand];up.flags=[.maskCommand]
+        down.postToPid(pid);up.postToPid(pid)
     }
     func insert(_ edit:VoiceDraft.Edit)throws{
         let base=edit.base,text=edit.addition
@@ -350,9 +350,24 @@ struct Destination {
         guard value==base else{throw Issue.draft}
         if !atEnd(base) {
             var end=CFRange(location:base.utf16.count,length:0)
-            guard let range=AXValueCreate(.cfRange,&end),
-                  AXUIElementSetAttributeValue(field,"AXSelectedTextRange" as CFString,range) == .success,
-                  atEnd(base) else{throw Issue.focus}
+            if let range=AXValueCreate(.cfRange,&end){
+                _=AXUIElementSetAttributeValue(field,"AXSelectedTextRange" as CFString,range)
+            }
+            for _ in 0..<5 {
+                if atEnd(base){break}
+                Thread.sleep(forTimeInterval:0.025)
+            }
+            // ProseMirror can ignore AXSelectedTextRange. Cmd+Down moves
+            // the caret without editing or replacing a user selection.
+            if !atEnd(base) {
+                guard valid(),focused(),value==base else{throw Issue.changed}
+                try command(CGKeyCode(kVK_DownArrow))
+                for _ in 0..<10 {
+                    if atEnd(base){break}
+                    Thread.sleep(forTimeInterval:0.03)
+                }
+                guard atEnd(base) else{throw Issue.focus}
+            }
         }
         var lease:PasteLease?
         defer{if let saved=lease{DispatchQueue.main.sync{saved.restore()}}}
@@ -375,160 +390,86 @@ struct Destination {
             lease=saved
             try checkInsertion()
             guard DispatchQueue.main.sync(execute:{saved.current}) else{throw Issue.pasteboard}
-            guard let src=CGEventSource(stateID:.privateState),
-                  let down=CGEvent(keyboardEventSource:src,virtualKey:CGKeyCode(kVK_ANSI_V),keyDown:true),
-                  let up=CGEvent(keyboardEventSource:src,virtualKey:CGKeyCode(kVK_ANSI_V),keyDown:false) else{throw Issue.typing}
-            down.flags=[.maskCommand];up.flags=[.maskCommand]
-            down.postToPid(self.pid);up.postToPid(self.pid)
+            try command(CGKeyCode(kVK_ANSI_V))
         },wait:{Thread.sleep(forTimeInterval:0.04)})
     }
-    // A send icon can be an AXImage inside the button. Never click coordinates.
-    private func exposed(_ button:AXUIElement)->Bool {
-        guard let rect=frameOf(button),!rect.isEmpty else{return false}
-        var node:AXUIElement?
-        guard AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(),Float(rect.midX),
-                      Float(rect.midY),&node) == .success else{return false}
-        for _ in 0..<5 {
-            guard let current=node else{break}
-            if CFEqual(button,current){return true}
-            node=element(current,"AXParent")
-        }
-        return false
-    }
-    private func submitControl()throws->AXUIElement?{
-        var root=field
-        for _ in 0..<8 {
-            guard let parent=element(root,"AXParent"),!["AXWindow","AXWebArea"].contains(str(parent,"AXRole")) else{break}
-            root=parent
-            var matches=[AXUIElement](),blocked=false,editors=0,seen=0
-            walk(root,limit:120){ e,role in
-                seen+=1
-                if role=="AXTextArea" || role=="AXTextField" {editors+=1}
-                if ["AXRadioButton","AXRadioGroup","AXPopover","AXMenu","AXDialog","AXSheet"].contains(role){blocked=true}
-                if role=="AXButton"{
-                    let name=label(e).lowercased()
-                    if SubmitControl.accepts(name) {matches.append(e)}
-                    if SubmitControl.blocks(name) {blocked=true}
-                }
-                return true
-            }
-            if blocked || editors>1 || seen>=120 || matches.count>1 {throw Issue.manual}
-            if let button=matches.first {
-                guard editors==1,attr(button,"AXEnabled") as? Bool==true,exposed(button) else{return nil}
-                return button
-            }
-        }
-        return nil
-    }
-    func send(_ text:String)throws{
-        // Electron may report AXPress success while leaving the draft untouched.
-        // Wait for the matching button *before* dispatch. Never repeat a key.
-        let deadline=ProcessInfo.processInfo.systemUptime+1.6
-        repeat {
-            guard valid(),focused(),value==text else{throw Issue.submit}
-            if let button=try submitControl() {
-                guard let src=CGEventSource(stateID:.privateState),
-                      let down=CGEvent(keyboardEventSource:src,virtualKey:CGKeyCode(kVK_Return),keyDown:true),
-                      let up=CGEvent(keyboardEventSource:src,virtualKey:CGKeyCode(kVK_Return),keyDown:false)
-                      else{throw Issue.manual}
-                down.flags=[];up.flags=[]
-                guard SubmitControl.accepts(label(button)),attr(button,"AXEnabled") as? Bool==true,
-                      valid(),focused(),atEnd(text),value==text else{throw Issue.manual}
-                down.postToPid(pid);up.postToPid(pid)
-                return
-            }
-            Thread.sleep(forTimeInterval:0.06)
-        }while ProcessInfo.processInfo.systemUptime<deadline
-        throw Issue.manual
-    }
 }
 
-enum SubmitControl {
-    static func accepts(_ name:String)->Bool {
-        ["send","send message","send prompt","send now","submit","发送","发送消息","发送提示","立即发送",
-         "排队","加入队列","queue","queue message","queue prompt","add to queue"].contains(name.lowercased())
-    }
-    static func blocks(_ name:String)->Bool {
-        let key=name.lowercased()
-        return ["skip","跳过","stop","stop generating","stop response","停止","停止生成","停止回复"].contains(key)
-            || ["remove attachment","remove file","remove image","移除附件","移除文件","移除图片","删除附件","删除图片"].contains(where:key.contains)
-    }
-}
-
+// All recording gestures use this one capability. There is no submit operation.
 protocol DeliveryEditor {
     static func locate(diagnostic:Bool)throws->Self
     var value:String? {get}
     func sameEditor(as other:Self)->Bool
-    func sameConversation(as other:Self)->Bool
     func valid()->Bool
     func insert(_ edit:VoiceDraft.Edit)throws
-    func send(_ text:String)throws
 }
 extension Destination:DeliveryEditor {}
 
-// Snapshot at key-down, independently of slow writes. Never retain user text.
 struct TakeTarget<Editor:DeliveryEditor> {
     let editor:Editor
-    let wasEmpty:Bool
-    let precedingReference:String?
-
     static func locate()throws->TakeTarget {
-        let editor=try Editor.locate(diagnostic:false)
-        guard let value=editor.value else{throw Issue.unreadable}
-        let prefix="请听原声 "
-        let suffix=value.dropFirst(prefix.count)
-        let reference=value.hasPrefix(prefix) && suffix.count==32 && suffix.allSatisfy(\.isHexDigit) ? String(suffix) : nil
-        return TakeTarget(editor:editor,wasEmpty:value.isEmpty,precedingReference:reference)
+        TakeTarget(editor:try Editor.locate(diagnostic:false))
     }
 }
 
-// Accessed only on the serial writer queue. A verified draft may be extended,
-// but never sent automatically, even if the next take uses a shortcut.
 final class ComposerWriter<Editor:DeliveryEditor> {
-    private var draft:(Editor,VoiceDraft)?
-    private var submitted:(before:Editor,after:Editor,id:String)?
-
-    func deliver(_ id:String,to target:TakeTarget<Editor>,source:RecordingSource,inbox:Inbox)throws->String{
-        let editor=try Editor.locate(diagnostic:false)
-        guard editor.valid() else{throw Issue.changed}
-        // Only follow a replacement witnessed during our last verified
-        // submission. A title match alone never authorizes a new edit.
-        let overlap=submitted.flatMap { receipt in
-            receipt.after.sameEditor(as:editor) && receipt.before.sameEditor(as:target.editor) ? receipt.id:nil
-        }
-        if !editor.sameEditor(as:target.editor) {
-            guard overlap != nil,editor.value=="",
-                  target.wasEmpty || overlap==target.precedingReference else{throw Issue.changed}
-        }
-        let previous=draft.flatMap { $0.0.sameEditor(as:editor) ? $0.1:nil }
-        let justSent=overlap != nil && overlap==target.precedingReference
-        let edit=try VoiceDraft.plan(id:id,source:source,initiallyEmpty:target.wasEmpty || justSent,
-                                     field:editor.value,previous:previous,available:inbox.available)
-        submitted=nil
-        try editor.insert(edit)
-        let text=edit.draft.text
-        guard editor.valid(),editor.value==text else{throw Issue.partial}
-        draft=(editor,edit.draft)
-        if !edit.autoSubmit {
-            return edit.draft.ids.count>1 ? "已填入 \(edit.draft.ids.count) 段 · 请手动发送" : "已填入原声 · 请手动发送"
-        }
-        Thread.sleep(forTimeInterval:0.12)
-        guard inbox.available(id) else{throw Issue.expired}
-        do { try editor.send(text) }
-        catch Issue.manual { return Issue.manual.rawValue }
-        catch { draft=nil;throw error }
-        draft=nil
-        let deadline=ProcessInfo.processInfo.systemUptime+2
-        repeat {
-            Thread.sleep(forTimeInterval:0.08)
-            guard let current=try? Editor.locate(diagnostic:false) else{continue}
-            guard editor.sameConversation(as:current),current.valid() else{throw Issue.submit}
-            if current.value=="" {
-                submitted=(editor,current,id)
-                return "已提交到 Codex"
+    func deliver(_ id:String,to target:TakeTarget<Editor>,available:(String)->Bool)throws->String{
+        // Re-read each take when it reaches the head of the FIFO. Changes
+        // made while speaking (including a completed earlier take) survive.
+        for attempt in 0...3 {
+            do {
+                let editor=try Editor.locate(diagnostic:false)
+                guard editor.valid(),target.editor.valid(),editor.sameEditor(as:target.editor) else{throw Issue.changed}
+                let edit=try VoiceDraft.plan(id:id,field:editor.value,available:available)
+                if !edit.addition.isEmpty {try editor.insert(edit)}
+                guard editor.valid(),let value=editor.value,
+                      value.contains("请听原声 "+id) else{throw Issue.partial}
+                return "已填入 · 可继续录，最后点发送"
+            }catch let issue as Issue {
+                // Retry only before an insertion or when the original field
+                // still has a verified identity. Never blindly paste twice.
+                guard attempt<3,[Issue.draft,.focus,.editor,.overlay].contains(issue),target.editor.valid() else{throw issue}
+                Thread.sleep(forTimeInterval:0.12*Double(attempt+1))
             }
-            if let remaining=current.value,remaining != text {throw Issue.submit}
-        }while ProcessInfo.processInfo.systemUptime<deadline
-        throw Issue.submit
+        }
+        throw Issue.typing
     }
+}
+
+// The panel supplies no text. Its only capability is a short-lived, random
+// reference minted here and bound to the editor present when recording began.
+final class PanelDrafts<Editor:DeliveryEditor> {
+    private struct Session {
+        let target:TakeTarget<Editor>
+        var time:TimeInterval
+        var used=false
+    }
+    private var sessions=[String:Session]()
+    private let queue=DispatchQueue(label:"local.neko.panel")
+    private var now:TimeInterval {ProcessInfo.processInfo.systemUptime}
+    private var closed=false
+    private func prune(){sessions=sessions.filter{now-$0.value.time < ($0.value.used ? 600 : 240)}}
+    var pending:Bool {queue.sync{prune();return !sessions.isEmpty}}
+    func freezeIfIdle()->Bool {queue.sync{prune();guard sessions.isEmpty else{return false};closed=true;return true}}
+    func resume(){queue.sync{closed=false}}
+    func open()throws->String {
+        let target=try TakeTarget<Editor>.locate()
+        return try queue.sync {
+            prune()
+            guard !closed,sessions.count<10 else{throw Issue.editor}
+            let id=UUID().uuidString.lowercased().replacingOccurrences(of:"-",with:"")
+            sessions[id]=Session(target:target,time:now)
+            return id
+        }
+    }
+    func finish(_ id:String,writer:ComposerWriter<Editor>)throws {
+        let target:TakeTarget<Editor>=try queue.sync {
+            prune()
+            guard var item=sessions[id],!item.used else{throw Issue.expired}
+            item.used=true;item.time=now;sessions[id]=item
+            return item.target
+        }
+        _=try writer.deliver(id,to:target,available:{key in self.queue.sync{self.sessions[key] != nil}})
+    }
+    func release(_ id:String){queue.sync{sessions[id]=nil}}
 }

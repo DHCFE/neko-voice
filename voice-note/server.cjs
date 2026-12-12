@@ -14,16 +14,35 @@ const tools=[
  {name:'write_voice_transcript',description:'After hearing the final chunk with transcribe true, return the faithful transcript to the local recorder panel before responding.',inputSchema:schema({id,text:{type:'string',minLength:1,maxLength:16000}}),_meta:{ui:{visibility:['model']}}},
  {name:'read_voice_transcript',description:'查看本条录音的逐字稿',inputSchema:schema({id}),_meta:{ui:{visibility:['app']},'openai/widgetAccessible':true}},
  {name:'open_voice_note',description:'打开 Codex 内嵌原声录音面板。等待用户主动发送。',inputSchema:schema({}),_meta:{ui:{resourceUri:uri,visibility:['model','app']},'openai/ui':{entrypoints:[{type:'global'},{type:'thread'}]},'openai/outputTemplate':uri}},
- {name:'submit_voice_note',description:'接收面板中用户确认发送的 WAV 音频',inputSchema:schema({id,offset:{type:'integer',minimum:0},data:{type:'string',maxLength:131072},last:{type:'boolean'},transcribe:{type:'boolean'}}),_meta:{ui:{visibility:['app']},'openai/widgetAccessible':true}},
+ ...['prepare_voice_draft','append_voice_draft','cancel_voice_draft'].map(name=>({name,description:'Panel-only local draft control. Never sends a message.',inputSchema:schema(name==='prepare_voice_draft'?{}:{id}),_meta:{ui:{visibility:['app']},'openai/widgetAccessible':true}})),
+ {name:'submit_voice_note',description:'暂存面板中用户录制的 WAV 音频',inputSchema:schema({id,offset:{type:'integer',minimum:0},data:{type:'string',maxLength:131072},last:{type:'boolean'},transcribe:{type:'boolean'}}),_meta:{ui:{visibility:['app']},'openai/widgetAccessible':true}},
  {name:'receive_voice_note',description:'Read 4s chunks from index 0 to done in one loop, calling audio(block) for every chunk. Then acknowledge_voice_note with the final receipt. For multiple explicit references in one user message, do this for each in order.',inputSchema:schema({id,index}),_meta:{ui:{visibility:['model']}}}
 ]
-const notes=new Map(),drafts=new Map()
+const notes=new Map(),drafts=new Map(),sessions=new Set()
+const release=id=>{if(sessions.delete(id))native.panel('Z',id).catch(()=>{})}
 const reply=(obj,...blocks)=>({content:[{type:'text',text:JSON.stringify(obj)},...blocks]})
 async function call(name,a){
  if(name==='receive_voice_batch')return batch.receive(a,x=>call('receive_voice_note',x),reply)
  if(name==='acknowledge_voice_batch')return batch.acknowledge(a,x=>call('acknowledge_voice_note',x),reply)
  if(name==='open_voice_note')return {...reply({panelReady:true}),structuredContent:{panelReady:true},_meta:{ui:{resourceUri:uri}}}
+ if(name==='prepare_voice_draft'){
+  try{
+   const id=await native.panel('B')
+   sessions.add(id)
+   setTimeout(()=>{if(!notes.has(id))release(id)},240000).unref()
+   return reply({id})
+  }catch{return reply({status:'helper_unavailable'})}
+ }
  if(!new RegExp(id.pattern).test(a.id))throw Error('Invalid id')
+ if(name==='cancel_voice_draft'){
+  if(!notes.get(a.id)?.wav){notes.delete(a.id);release(a.id)}
+  return reply({status:'closed'})
+ }
+ if(name==='append_voice_draft'){
+  if(!sessions.has(a.id)||!notes.get(a.id)?.wav)return reply({status:'unavailable'})
+  try{await native.panel('J',a.id);return reply({status:'inserted'})}
+  catch{return reply({status:'unavailable'})}
+ }
  if(name==='write_voice_transcript'){
   const draft=drafts.get(a.id)
   if(!draft||typeof a.text!=='string'||!a.text.trim()||a.text.length>16000)return reply({status:'expired'})
@@ -39,7 +58,7 @@ async function call(name,a){
   if(!drafts.has(a.id)&&!s&&a.offset===0&&notes.size<10){
    s={parts:[],length:0,transcribe:a.transcribe}
    notes.set(a.id,s)
-   setTimeout(()=>{if(notes.get(a.id)===s)notes.delete(a.id)},600000).unref()
+   setTimeout(()=>{if(notes.get(a.id)===s){notes.delete(a.id);release(a.id)}},600000).unref()
   }
   if(!s||s.wav||s.length!==a.offset||!a.data||a.data.length>131072)throw Error('Invalid upload')
   const part=Buffer.from(a.data,'base64')
@@ -56,7 +75,7 @@ async function call(name,a){
   if(!new RegExp(id.pattern).test(a.receipt))throw Error('Invalid receipt')
   if(s){
    if(s.receipt!==a.receipt)return reply({status:'unavailable'})
-   notes.delete(a.id)
+   notes.delete(a.id);release(a.id)
    return reply({status:'confirmed'})
   }
   try{return reply({status:await native.confirm(a.id,a.receipt)?'confirmed':'unavailable'})}

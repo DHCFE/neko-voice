@@ -10,7 +10,7 @@ precondition(!panel.canBecomeKey && !panel.canBecomeMain && !mic.acceptsFirstRes
 precondition(panel.styleMask.contains(.nonactivatingPanel))
 var events=[String]()
 mic.start={mode in
-    precondition(!mode.sendsAutomatically)
+    precondition(mode != .shortcut)
     events.append(mode == .buttonTap ? "tap" : "hold")
     mic.source=mode
 }
