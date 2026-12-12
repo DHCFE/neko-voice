@@ -2,7 +2,7 @@
 
 **让 Codex 听见你的语气，也听见话里的情感。**　[English](README.en.md)
 
-「好啊！」和「嗯……好啊。」听起来很不一样。在 Mac 上按住说话，松开就能把原声发到当前 Codex 对话。
+在 Mac 上按住说话，松开就把原声发到当前 Codex 对话。说到「四十五分钟」前的那一下停顿，也一起发过去了。
 
 ## 复制这段提示词，发给 Codex 或 ChatGPT
 
@@ -17,9 +17,11 @@
 
 [**打开官网，一键复制**](https://dhcfe.github.io/neko-voice/?lang=zh)　·　[试玩录音机](https://dhcfe.github.io/neko-voice/?lang=zh#demo)　·　[手动下载](https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip)　·　[部署说明](AGENTS.md)　·　[参与贡献](CONTRIBUTING.md)
 
-[![同一句「好啊」，两种语气。点击观看 24 秒短片。](docs/media/poster.webp)](https://dhcfe.github.io/neko-voice/?lang=zh#film)
+[![同一个需求，两种语气。点击观看 30 秒中文短片。](docs/media/neko-voice-zh.webp)](https://dhcfe.github.io/neko-voice/?lang=zh#film)
 
-[**观看 24 秒短片**](https://dhcfe.github.io/neko-voice/?lang=zh#film) · [下载 MP4](https://dhcfe.github.io/neko-voice/media/neko-voice.mp4)　同一个声音，两种语气。配音由 Google AI Studio 的 Gemini TTS 合成，片中 Codex 回复为情境演示。网页试玩只在当前浏览器里回放。
+[**观看中文版 · 30 秒**](https://dhcfe.github.io/neko-voice/?lang=zh#film) · [English version](https://dhcfe.github.io/neko-voice/?lang=en#film) · [下载中文 MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-zh.mp4)
+
+同一句「那就把默认时长改成四十五分钟吧」，一遍说得干脆，一遍在数字前停了停。短片演示了快捷键发送、绿色麦克风留草稿和插件内试听。配音由 Google AI Studio 的 Gemini TTS 合成，Codex 回复为情境演示。网页试玩只在当前浏览器里回放。
 
 ## 说一句，还是多录几段？
 

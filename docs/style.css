@@ -118,12 +118,13 @@ figure{min-width:0;margin:0}
 .projector{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:16px;isolation:isolate;background:#111;box-shadow:0 18px 55px #100d082b}
 #movie{display:block;width:100%;height:100%;object-fit:contain}
 #movie::cue{font:500 100% system-ui,sans-serif;background:#171615ed;color:#fff}
-#start-film:not([hidden]){position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;outline-offset:-6px}
-#start-film svg{width:clamp(56px,5vw,82px);color:#fff;padding:clamp(16px,1.45vw,23px);border-radius:50%;background:#22221f;transition:transform .18s,background .18s;box-shadow:0 4px 14px #0002}
+#start-film:not([hidden]){position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;padding-left:5%;outline-offset:-6px}
+#start-film svg{box-sizing:content-box;width:clamp(16px,2.1vw,36px);color:#fff;padding:clamp(12px,1.45vw,23px);border-radius:50%;background:#22221f;transition:transform .18s,background .18s;box-shadow:0 4px 14px #0002}
 #start-film:hover svg{transform:scale(1.09);background:#d84619}
 figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:15px;gap:12px;color:#c8c4b9;font-size:14px}
-figcaption a{color:#fff}
-#film a:hover{color:#ffac82}
+figcaption a,#film-switch{color:#fff}
+#film-switch{margin-left:auto;padding-right:14px;border-right:1px solid #ffffff42}
+#film a:hover,#film-switch:hover{color:#ffac82}
 #film-error{display:block;color:#ffa977;font-size:14px}
 .wrap{padding:clamp(65px,7vw,110px) var(--space)}
 #how{background:var(--paper)}
@@ -270,6 +271,8 @@ footer{border-top:1px solid var(--edge);padding-block:32px;font-size:14px}footer
   .actions{gap:8px}
   .sample{gap:4px}
   #watch .runtime{display:none}
+  figcaption{gap:8px;font-size:11px}
+  #film-switch{padding-right:8px}
   #copy{min-width:136px}
   .install-links small{display:none}
   .soundprint i{width:1px}

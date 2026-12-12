@@ -2,7 +2,7 @@
 
 **Let Codex hear your tone and the feeling behind it.**　[中文](README.md)
 
-“Sure!” sounds different from “Um… sure.” Hold to talk on your Mac, then release to send your voice to the current Codex chat.
+Hold to talk on your Mac, then release to send your voice to the current Codex chat. Even the pause before “forty-five minutes” comes through.
 
 ## Copy this prompt and send it to Codex or ChatGPT
 
@@ -19,9 +19,11 @@ If you can’t run commands on my Mac, guide me step by step.
 
 [**Copy the prompt on the website**](https://dhcfe.github.io/neko-voice/?lang=en) · [Try the recorder](https://dhcfe.github.io/neko-voice/?lang=en#demo) · [Download for Mac](https://github.com/DHCFE/neko-voice/releases/latest/download/Neko-Voice-macOS.zip) · [Deployment notes](AGENTS.md)
 
-[![Same words, two different readings. Watch the film.](docs/media/poster-en.webp)](https://dhcfe.github.io/neko-voice/?lang=en#film)
+[![Same request, two tones. Watch the 30-second English film.](docs/media/neko-voice-en.webp)](https://dhcfe.github.io/neko-voice/?lang=en#film)
 
-[**Watch the 24-second film**](https://dhcfe.github.io/neko-voice/?lang=en#film) · [Download MP4](https://dhcfe.github.io/neko-voice/media/neko-voice.mp4) · Mandarin, English subtitles. The voices were synthesized with Gemini TTS in Google AI Studio. Codex responses are scripted for the film.
+[**Watch in English · 30 seconds**](https://dhcfe.github.io/neko-voice/?lang=en#film) · [中文版](https://dhcfe.github.io/neko-voice/?lang=zh#film) · [Download the English MP4](https://dhcfe.github.io/neko-voice/media/neko-voice-en.mp4)
+
+“Let’s set the default timer to forty-five minutes.” Listen for the pause in the second take. The film shows how to send with the keyboard, save a draft with the green mic, and preview audio in the plugin. The voices were synthesized with Gemini TTS in Google AI Studio. Codex responses are scripted for the film.
 
 ## Start talking
 
